@@ -174,4 +174,6 @@ ${hubFaq.map(([id,q,a])=>`<h3 id="${id}">${esc(q)}</h3>\n<p>${esc(a)}</p>`).join
    {"@type":"FAQPage","mainEntity":hubFaq.map(([,q,a])=>({"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}}))}]};
   fs.writeFileSync('dist/power-prices/index.html',page({title:`Bitcoin mining electricity cost by country ($/kWh), ${mon}`,desc:`${dshort}: sourced industrial power for mining runs from $${cheap.r.p.toFixed(3)}/kWh (${cheap.c.short}) to $${dear.r.p.toFixed(3)} (${dear.c.short}). S21 XP breaks even near $${xp.be.toFixed(3)}/kWh.`,url:'/power-prices/',ld:hubLd,body}));
   console.log('power: pages',PLACES.length);
+  // Resolved USD prices per place, reused by /cost-to-mine-1-btc/ (costBtc.mjs).
+  return {places:rows.map(({c,url,res})=>({c,url,res:res.map(r=>({label:r.label,p:r.p,cur:r.cur,amt:r.amt}))})),usdcad};
 }
