@@ -50,6 +50,15 @@ for(const u of urls){const f='dist'+u+'index.html';let h=fs.readFileSync(f,'utf8
   if(h.includes('BreadcrumbList'))continue;const seg=u.split('/').filter(Boolean);const h1=txt((h.match(/<h1[^>]*>([\s\S]*?)<\/h1>/)||[])[1]||'');if(!h1)continue;
   const items=[['Home','/']];if(seg.length>1&&HUB[seg[0]])items.push([HUB[seg[0]],'/'+seg[0]+'/']);items.push([h1,u]);
   fs.writeFileSync(f,h.replace('</head>',J({"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":items.map(([n,l],i)=>({"@type":"ListItem","position":i+1,"name":n,"item":"https://joulemath.com"+l}))})+'</head>'));}}
+// Name every BreadcrumbList ("Home / Hub / Page") and start it at Home, like the ASIC pages (e65f6aa). Covers GPU, power and fallback crumbs.
+{const S='https://joulemath.com',HN={[S+'/gpu/']:'GPU rental prices',[S+'/power-prices/']:'Power prices'};
+ const fix=o=>{if(Array.isArray(o))return o.forEach(fix);if(!o||typeof o!=='object')return;
+  if(o['@type']==='BreadcrumbList'&&Array.isArray(o.itemListElement)){let it=o.itemListElement;if(it[0]&&it[0].item!==S+'/')it.unshift({"@type":"ListItem","name":"Home","item":S+'/'});
+   it.forEach((x,i)=>{x.position=i+1;if(HN[x.item])x.name=HN[x.item];});o.itemListElement=it.map(({["@type"]:t,position,name,item})=>({"@type":t||"ListItem",position,name,item}));if(!o.name)o.name=o.itemListElement.map(x=>x.name).join(' / ');}
+  for(const k in o)if(k!=='itemListElement')fix(o[k]);};
+ for(const u of urls){const f='dist'+u+'index.html';const h=fs.readFileSync(f,'utf8');let ch=false;
+  const out=h.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g,(m,j)=>{if(!j.includes('BreadcrumbList'))return m;const o=JSON.parse(j);const before=JSON.stringify(o);fix(o);const after=JSON.stringify(o);if(after===before)return m;ch=true;return `<script type="application/ld+json">${after.replace(/</g,'\\u003c')}</script>`;});
+  if(ch)fs.writeFileSync(f,out);}}
 const indexable=urls.filter(u=>!fs.readFileSync('dist'+u+'index.html','utf8').includes('name="robots" content="noindex'));
 fs.writeFileSync('dist/sitemap.xml',`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${indexable.map(u=>`<url><loc>https://joulemath.com${u}</loc><lastmod>${lastmod(u)}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 // llms.txt for AI answer engines: every indexable page with its own title and meta description (nothing written here beyond section names).

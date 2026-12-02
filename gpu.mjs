@@ -26,13 +26,23 @@ const RENT=[
  ['CoreWeave HGX H100, 8 GPUs ($49.24/hr)',CW,'Read Oct 26, 2026; per GPU is our division','$6.16','Not checked'],
  ['Vast.ai marketplace, 1 GPU (low / median / high)',VAST,'API query Oct 26, 2026, 09:06 CET','$1.93 / $3.20 / $9.10 (4 offers)','No offers'],
 ];
-// Fresh read, Nov 18, 2026 (data/snapshots/2026-11-18.md). Vast: public offers API, 11:08 CET, rentable, on-demand, exactly 1 GPU (count = offers returned, capped at 64).
+// Fresh read, Dec 2, 2026 ~11:00 CET (raw in /workspace/h100-improve-1202). Nov 30 column from data/snapshots/2026-11-30.md.
+// Vast: public offers API, rentable, not rented, on-demand, exactly 1 GPU. Ornn: data.ornn.com public daily index (settled 05:00 UTC).
+const ORNNH='https://data.ornn.com/markets/h100-sxm', LAMC='https://lambda.com/pricing';
+// [source, link, read, H100 SXM now, H100 SXM Nov 30, H100 PCIe now, also]
 const NOW=[
- ['Ornn Compute Price Index (OCPI-H100)',ORNN,'Settled Nov 17, 2026, read Nov 18','$2.92','Not indexed','Nov 16 $3.16, Nov 10 $3.10; 1 month +4.3%'],
- ['RunPod Community Cloud',RP,'Page "Updated November 12, 2026", read Nov 18','$2.69','$1.99','H100 NVL $2.59'],
- ['RunPod Secure Cloud',RP,'Same page','$4.39','$2.89','H100 NVL $3.19'],
- ['Lambda on-demand, 1x GPU',LAM,'Read Nov 18, 2026, plus tax; list in effect since Nov 16, 2026','$4.89','$3.79','8x $4.59, 4x $4.69, 2x $4.79 per GPU'],
- ['Vast.ai marketplace, 1 GPU (low / median / high)',VAST,'API query Nov 18, 2026, 11:08 CET','$1.74 / $1.80 / $5.09 (3 offers)','$2.14 / $2.40 / $2.67 (2 offers)','H100 NVL $2.34 / $3.47 / $4.73 (4 offers)'],
+ ['Ornn Compute Price Index (OCPI-H100), executed trades',ORNNH,'Settled Dec 1, 2026, read Dec 2','$2.87','$3.20 (settled Nov 29)','Not indexed','1 week -9.2% ($3.16 Nov 24), 1 month -5.0% ($3.02 Nov 1)'],
+ ['Vast.ai marketplace, 1 GPU (low / median / high)',VAST,'API query Dec 2, 2026, 11:00 CET','$1.74 / $2.32 / $4.94 (4 offers)','$1.74 / $2.03 / $4.69 (6 offers)','$2.30 / $2.57 / $2.85 (4 offers)','H100 NVL $3.81 / $3.91 / $4.02 (2 offers)'],
+ ['RunPod Community Cloud',RP,'Page "Updated December 1, 2026", read Dec 2','$2.69','$2.69','$1.99','H100 NVL $2.59'],
+ ['RunPod Secure Cloud',RP,'Same page','$4.39','$4.39','$2.89','H100 NVL $3.19'],
+ ['Lambda on-demand, 1x GPU',LAMC,'Read Dec 2, 2026, plus tax','$4.89','$4.89','$3.79','8x $4.59, 4x $4.69, 2x $4.79 per GPU'],
+ ['Lambda 1-Click Clusters, 2 weeks to 1 year',LAMC,'Same page','$6.16 (16 GPUs), $5.54 (256)','$6.16 / $5.54','Not listed','64 GPUs $5.85'],
+];
+// Ornn vs Vast gap: [date, ornn settled (date), vast median (offers), source]
+const GAP=[
+ ['Nov 23, 2026',2.91,'Nov 22',2.33,5,'data/snapshots/2026-11-23.md'],
+ ['Nov 30, 2026',3.20,'Nov 29',2.03,6,'data/snapshots/2026-11-30.md'],
+ ['Dec 2, 2026',2.87,'Dec 1',2.32,4,'live read today'],
 ];
 // GPU hub table, Nov 30, 2026 (data/snapshots/2026-11-30.md): [gpu, vast median (offers), runpod community, runpod secure, lambda, ornn settled Nov 29, clore median open 1-GPU offer]
 const CLM='https://api.clore.ai/v1/marketplace';
@@ -66,7 +76,7 @@ const WEEK=[
  ['RTX 3090','$0.216','$0.216','$0.202','Not indexed','Not indexed','Not indexed','Vast down 6.4%.'],
 ];
 const UTIL=0.7, W=1000; // our assumptions: 70% of hours rented, 1,000 W per H100 SXM incl. its server share
-const RATES=[['Ornn index',2.92],['RunPod Community',2.69],['Vast median',1.80]];
+const RATES=[['Ornn index',2.87],['RunPod Community',2.69],['Vast median',2.32]];
 const PRICES=[0.04,0.06,0.08,0.10];
 const BUY=36125, LIFE=4;
 export function buildGpu(a){
@@ -75,60 +85,67 @@ export function buildGpu(a){
   const tbl=`<table><thead><tr><th>Power price</th>${RATES.map(([n,r])=>`<th>${n} $${r.toFixed(2)}/hr</th>`).join('')}</tr></thead><tbody>
 <tr><td>Gross / kW / day</td>${RATES.map(([n,r])=>`<td>${$(gross(r))}</td>`).join('')}</tr>
 ${PRICES.map(p=>`<tr${p===0.06?' class="hl"':''}><td>Net at $${p.toFixed(2)}/kWh</td>${RATES.map(([n,r])=>`<td><b>${$(gross(r)-pw(p))}</b></td>`).join('')}</tr>`).join('\n')}</tbody></table>`;
-  const ornnNet=gross(2.92)-pw(0.06);
+  const OR=2.87, ornnNet=gross(OR)-pw(0.06);
   const deprHr=BUY/(LIFE*365*24);
-  const h100Faq=[
-   ['faq-rent','How much does it cost to rent an H100?','On November 18, 2026: a median $1.80 per GPU-hour for one H100 SXM on Vast.ai (only 3 offers, $1.74 to $5.09; it was $2.10 across 8 offers on November 16 and $2.34 across 6 on November 17), $2.69 on RunPod Community, $4.39 on RunPod Secure and $4.89 on Lambda 1x (published list, in effect since November 16). The Ornn index of real trades settled at $2.92 on November 17. On October 26 Nebius was $4.50 and CoreWeave\'s 8-GPU box worked out to $6.16 per GPU.'],
-   ['faq-power','How much power does an H100 use?','NVIDIA lists the H100 SXM at up to 700 W max TDP and the H100 PCIe at 350 W. A full server draws more per GPU; we assume about 1,000 W per SXM GPU all-in.'],
-   ['faq-kw','What does one kW of H100 earn per day?',`At the $2.92 Ornn rate (settled November 17, 2026) and 70% utilization, about ${$(gross(2.92))} gross per kW per day, or about ${$(ornnNet)} after $0.06/kWh power. That is renter price, before platform cut and hardware.`],
-   ['faq-buy','How much does it cost to buy an H100?','About $31,250 to $40,000 per GPU based on 8x server listings and estimates of $250,000 to $320,000 per server, with one listing at $289,000 on October 13, 2026.'],
-   ['faq-sxm','What is the difference between H100 SXM and PCIe?','SXM is the server-board version with up to 700 W and 3.35 TB/s of memory bandwidth. PCIe is a card with a 350 W max TDP and 2,000 GB/s. PCIe rents for less: $1.99 vs $2.69 on RunPod Community (page dated November 12, 2026).'],
-   ['faq-vs-btc','Does H100 rental beat Bitcoin mining per kW?','On gross revenue per kW, yes by a wide margin at current prices. But a GPU kW needs far more hardware money and only earns when rented, while an ASIC earns every hour it is on.']];
-  const calc=`/?gpuw=1000&amp;rate=2.92&amp;gprice=36125&amp;util=70`;
+  const gapPct=(o,v)=>Math.round((1-v/o)*100);
+  const [gN,gO]=[GAP[2],GAP[1]];
+  const calc=`/?gpuw=1000&amp;rate=${OR}&amp;gprice=36125&amp;util=70`;
   const url='/gpu/h100/';
-  const title='NVIDIA H100 rental price per hour (Nov 2026): specs and profit per kW';
-  const desc='H100 rental price per hour on Nov 18, 2026: Vast.ai median $1.80 (3 offers), RunPod $2.69, Lambda $4.89, Ornn index $2.92. SXM vs PCIe specs and profit per kW.';
-  const body=`<article class="prose post"><p class="eyebrow"><a href="/gpu/">GPUs</a></p><h1>NVIDIA H100 rental price per hour, specs and profit per kW</h1>
-<p class="eyebrow">Last updated <time datetime="2026-11-18">November 18, 2026</time></p>
-<p class="lead"><b>Short answer:</b> on November 18, 2026 one H100 SXM rented for <b>$2.69 an hour on RunPod Community</b>, <b>$4.39 on RunPod Secure</b> and <b>$4.89 on Lambda</b> (1x, published list). Vast.ai had only 3 single H100 SXM offers, with a median of <b>$1.80</b>. The <a href="https://data.ornn.com/">Ornn index</a> of real trades settled at <b>$2.92</b> on November 17, down from $3.16 the day before. At $2.92 and 70% rented, one kW of H100 grosses about ${$(gross(2.92))} a day. Here is the math.</p>
+  const title='What does an H100 cost to rent per hour? (Dec 2026)';
+  const desc='H100 rent per hour on Dec 2, 2026: RunPod $2.69 to $4.39, Lambda $4.89, Vast.ai median $2.32 (4 offers), Ornn trade index $2.87. Dated, sourced, with math.';
+  const body=`<article class="prose post"><p class="eyebrow"><a href="/gpu/">GPUs</a></p><h1>What does an H100 cost to rent per hour?</h1>
+<p class="eyebrow">Last updated <time datetime="2026-12-02">December 2, 2026</time></p>
+<p class="lead"><b>Short answer:</b> on December 2, 2026 one H100 SXM rents for <b>$2.69 an hour on RunPod Community</b>, <b>$4.39 on RunPod Secure</b> (<a href="${RP}">RunPod</a>, page dated Dec 1) and <b>$4.89 on Lambda</b> (1x, <a href="${LAMC}">lambda.com</a>). The cheapest single H100 SXM offers on <a href="${VAST}">Vast.ai</a> had a median of <b>$2.32</b> across only 4 offers. The <a href="${ORNNH}">Ornn index</a> of executed trades settled at <b>$2.87</b> on December 1.</p>
 <h2 id="price-now">How much does an H100 cost per hour right now?</h2>
-<table><thead><tr><th>Source</th><th>Date</th><th>H100 SXM</th><th>H100 PCIe</th><th>Also</th></tr></thead><tbody>
-${NOW.map(([n,u,d,s,p,x])=>`<tr><td><a href="${u}">${n}</a></td><td>${d}</td><td>${s}</td><td>${p}</td><td>${x}</td></tr>`).join('\n')}
+<p>About $2.30 to $4.90 per GPU-hour on December 2, 2026: $2.32 Vast.ai median (4 offers), $2.69 RunPod Community, $2.87 Ornn trade index (settled Dec 1), $4.39 RunPod Secure and $4.89 Lambda 1x. Sources and read times are in the table.</p>
+<table><thead><tr><th>Source</th><th>Read</th><th>H100 SXM, Dec 2</th><th>H100 SXM, Nov 30</th><th>H100 PCIe, Dec 2</th><th>Also</th></tr></thead><tbody>
+${NOW.map(([n,u,d,s,o,p,x])=>`<tr><td><a href="${u}">${n}</a></td><td>${d}</td><td>${s}</td><td>${o}</td><td>${p}</td><td>${x}</td></tr>`).join('\n')}
 </tbody></table>
-<p class="note">Renter prices per GPU-hour. Our Vast query: rentable, on-demand, exactly one GPU; only 1 of the 3 SXM offers was a verified host ($5.09). Thin sample: three single-GPU SXM offers today, so the Vast median moves a lot day to day (it was $2.10 across 8 offers on Nov 16 and $2.34 across 6 on Nov 17, from our snapshots). RunPod Secure H100 SXM went from $3.99 to $4.39 on the page dated November 12; Community did not move. Other GPUs side by side: <a href="/gpu/">GPU rental prices</a>. If you do not need H100 speed, the <a href="/gpu/a100/">A100 page</a> has the older, cheaper data center card.</p>
+<p class="note">Renter prices per GPU-hour, plus tax where the provider says so. Our Vast query: rentable, not rented, on-demand, exactly one GPU; all 4 SXM offers today were verified hosts. Thin sample, so the Vast median moves a lot day to day. Nov 30 column: our <a href="https://github.com/PierreCorbin/joulemath/blob/main/data/snapshots/2026-11-30.md">Nov 30 snapshot</a> (same sources, read 09:06 CET). RunPod and Lambda did not change between the two reads. Other GPUs side by side: <a href="/gpu/">GPU rental prices</a>. Cheaper, older card: <a href="/gpu/a100/">A100</a>.</p>
+<p class="hint"><a href="/go/vast?c=gpu-h100&amp;p=rent" rel="sponsored nofollow">See live H100 offers on Vast.ai</a> (affiliate link, we may earn a referral fee).</p>
+<h2 id="trade-vs-ask">How far are real H100 trades above the cheapest asks?</h2>
+<p>On December 2, 2026 the Vast.ai median single H100 SXM ask ($${gN[3].toFixed(2)}, ${gN[4]} offers) was about ${gapPct(gN[1],gN[3])}% under the Ornn trade index ($${gN[1].toFixed(2)}, settled Dec 1). On November 30 the gap was about ${gapPct(gO[1],gO[3])}% ($${gO[3].toFixed(2)} vs $${gO[1].toFixed(2)}).</p>
+<table><thead><tr><th>Read</th><th>Ornn settled</th><th>Vast median (offers)</th><th>Gap: 1 - Vast / Ornn</th><th>Source</th></tr></thead><tbody>
+${GAP.map(([d,o,od,v,n,src])=>`<tr><td>${d}</td><td>$${o.toFixed(2)} (${od})</td><td>$${v.toFixed(2)} (${n})</td><td>1 - ${v.toFixed(2)} / ${o.toFixed(2)} = <b>${((1-v/o)*100).toFixed(1)}%</b></td><td>${src.startsWith('data/')?`<a href="https://github.com/PierreCorbin/joulemath/blob/main/${src}">${d.slice(0,6)} snapshot</a>`:src}</td></tr>`).join('\n')}
+</tbody></table>
+<p>Why the gap: Ornn indexes trades that actually went through. Vast shows open asks from a handful of single machines, so one cheap listing can drag the median down and one rental can pull it back up. The gap went from ~20% to ~37% and back to ~19% in ten days, mostly from Vast moving.</p>
+<p>What it means: if you rent, a cheap Vast ask can undercut the trade price, but there are only a few. If you host, plan on the trade price and real utilization, not the cheapest ask. Host side numbers: <a href="/gpu/host-earnings/">what GPU hosts earn per GPU</a>.</p>
 <h2 id="specs">What are the H100 SXM and PCIe specs?</h2>
+<p>NVIDIA lists the H100 SXM at up to 700 W and 3.35 TB/s of memory bandwidth, and the H100 PCIe at 350 W and 2,000 GB/s, both with 80 GB of memory. A full server draws more per GPU; we assume about 1,000 W per SXM GPU all-in.</p>
 <table><thead><tr><th></th><th>H100 SXM</th><th>H100 PCIe</th></tr></thead><tbody>
 <tr><td>Max TDP</td><td>Up to 700 W (configurable)</td><td>350 W</td></tr>
 <tr><td>Memory</td><td>80 GB</td><td>80 GB HBM2e</td></tr>
 <tr><td>Memory bandwidth</td><td>3.35 TB/s</td><td>2,000 GB/s</td></tr>
 <tr><td>FP8 Tensor Core</td><td>3,958 teraFLOPS*</td><td>Not covered here</td></tr>
 </tbody></table>
-<p class="note">SXM: <a href="${NV}">NVIDIA H100 product page</a>, read Oct 22, 2026 (*with sparsity, per NVIDIA's footnote). PCIe: <a href="${NVPB}">NVIDIA H100 PCIe product brief PB-11133-001</a> (maximum TDP 350 W). The current NVIDIA page lists the H100 NVL (350 to 400 W) as its PCIe option.</p>
+<p class="note">SXM: <a href="${NV}">NVIDIA H100 product page</a>, read Oct 22, 2026 (*with sparsity, per NVIDIA's footnote). PCIe: <a href="${NVPB}">NVIDIA H100 PCIe product brief PB-11133-001</a> (maximum TDP 350 W). The current NVIDIA page lists the H100 NVL (350 to 400 W) as its PCIe option. PCIe rents for less: $1.99 vs $2.69 on RunPod Community (page dated Dec 1, 2026).</p>
+<h2 id="per-kw">What does one kW of H100 earn per day?</h2>
+<p>About ${$(gross(OR))} gross per kW per day at the $${OR.toFixed(2)} Ornn rate (settled December 1, 2026) and 70% of hours rented, or about ${$(ornnNet)} after $0.06/kWh power (our math). That is renter price, before platform cut and hardware.</p>
+<p>Our assumptions, not sourced: about 1,000 W per H100 SXM including its share of the server (so 1 kW is one GPU), rented 70% of hours, power paid for all 24 hours.</p>
+${tbl}
+<p class="note">Gross = rate × 24 × 70%. Net = gross minus 24 kWh of power. No platform cut, hosting, cooling markup or hardware cost. Our arithmetic on the Dec 2 prices above.</p>
+<h2 id="vs-btc">Does H100 rental beat Bitcoin mining per kW?</h2>
+<p>On gross revenue per kW, yes by a wide margin: about ${$(gross(OR))} a day for a kW of H100 at the Ornn rate vs about ${$(btcKw)} for a kW of Antminer S21 XP at the current hashprice (13.5 J/TH, <a href="https://support.bitmain.com/hc/en-us/articles/35383015643673-S21-XP-Specifications">Bitmain</a>; our math). But a GPU kW needs far more hardware money and only earns when rented, while an ASIC earns every hour it is on.</p>
+<p class="note">${a.dataLine}</p>
+<h2 id="rent-vs-buy">Should you rent or buy an H100?</h2>
+<p>Rent, unless you keep the GPU busy most hours for years. An 8x H100 SXM server was listed at $289,000 on Oct 13, 2026 (<a href="https://gygo.com/buy/">GYGO</a>), about $36,125 per GPU, or about ${$(deprHr)} per GPU-hour over 4 years (our assumption) before power, hosting or financing, vs $2.69 to $2.87 an hour to rent today.</p>
+<p>Mercatus puts typical 8x servers at $250,000 to $320,000 (<a href="https://www.mercatus-ai.com/blog/h100-server-price">Mercatus</a>), so about $31,250 to $40,000 per GPU. If you are a host with cheap power, the gap between that ~${$(deprHr)} hardware cost and a ~$3 rental rate is the business, and utilization decides whether you see it. Full math: <a href="/gpu/rent-vs-buy-h100/">rent vs buy an H100</a>.</p>
+<div class="callout"><b>Run your own numbers or check a live Vast.ai machine.</b> The calculator is preloaded with 1,000 W, the Ornn $${OR.toFixed(2)} rate, $36,125 per GPU and 70% utilization. Or enter your Vast.ai <code>machine_id</code> in <a href="/fleet/">Fleet Check</a> to pull live GPU occupancy and 36-month net returns.<br><a class="btn" href="${calc}">Open the per-kW calculator <span aria-hidden="true">→</span></a> <a class="btn ghost" href="/fleet/" style="margin-left:.4rem">Benchmark Vast.ai machine ID <span aria-hidden="true">→</span></a></div>
 <h2 id="price-oct">What did an H100 cost on October 26, 2026?</h2>
-<p>Our earlier read, kept so you can see the move.</p>
+<p>On October 26, 2026 fixed on-demand H100 SXM prices ran from $2.69 (RunPod Community) to $6.16 per GPU (CoreWeave 8x box), and the Ornn index stood at $3.03. Our earlier read, kept so you can see the move.</p>
 <table><thead><tr><th>Source</th><th>Date</th><th>H100 SXM</th><th>H100 PCIe</th></tr></thead><tbody>
 ${RENT.map(([n,u,d,s,p])=>`<tr><td><a href="${u}">${n}</a></td><td>${d}</td><td>${s}</td><td>${p}</td></tr>`).join('\n')}
 </tbody></table>
-<p class="note">These are what renters pay, not what a host nets after the platform cut (host side: <a href="/gpu/host-earnings/">what GPU hosts earn per GPU</a>). Vast is a live marketplace with only a handful of single H100 offers, so its median moves a lot. Our Vast query: rentable, on-demand, exactly one GPU. Side by side: <a href="/blog/h100-price-per-hour-across-clouds-october-26-2026/">what an H100 hour costs across 7 clouds (Oct 26)</a>. Older H200, A100 and RTX 4090 prices: <a href="/blog/gpu-rental-prices-h100-h200-a100-rtx-4090-october-2026/">Oct 21 post</a>.</p>
-<p class="hint"><a href="/go/vast?c=gpu-h100&amp;p=rent" rel="sponsored nofollow">See live H100 offers on Vast.ai</a> (affiliate link, we may earn a referral fee).</p>
-<h2 id="per-kw">What does one kW of H100 earn per day?</h2>
-<p>Our assumptions, not sourced: about 1,000 W per H100 SXM including its share of the server (so 1 kW is one GPU), rented 70% of hours, power paid for all 24 hours.</p>
-${tbl}
-<p class="note">Gross = rate × 24 × 70%. Net = gross minus 24 kWh of power. No platform cut, hosting, cooling markup or hardware cost. Our arithmetic on the prices above.</p>
-<p>For scale: a kW of Antminer S21 XP (13.5 J/TH, <a href="https://support.bitmain.com/hc/en-us/articles/35383015643673-S21-XP-Specifications">Bitmain</a>) grosses about <b>${$(btcKw)}</b> a day at the current hashprice. ${a.dataLine}</p>
-<p>This page is our current H100 price. Earlier reads are kept as dated archives: <a href="/blog/gpu-rental-prices-h100-h200-a100-rtx-4090-october-2026/">October 21 and November 3, 2026</a> (Vast.ai single H100 SXM median $2.20, then $2.40) and <a href="/blog/h100-price-per-hour-across-clouds-october-26-2026/">October 26, 2026 across 7 clouds</a> ($2.69 to $6.16 fixed on-demand, Ornn index $3.03). Week-by-week medians for every GPU are on the <a href="/gpu/">weekly GPU rent index</a>.</p>
-<h2 id="rent-vs-buy">Should you rent or buy an H100?</h2>
-<p>An 8x H100 SXM server was listed at $289,000 on Oct 13, 2026 (<a href="https://gygo.com/buy/">GYGO</a>), about $36,125 per GPU. Mercatus puts typical 8x servers at $250,000 to $320,000 (<a href="https://www.mercatus-ai.com/blog/h100-server-price">Mercatus</a>). Spread over 4 years (our assumption), $36,125 is about ${$(deprHr)} per GPU-hour before power, hosting or financing.</p>
-<p>So if you just need compute, renting at $2.69 to $2.92 an hour (RunPod Community, Ornn index) is simpler unless you keep the GPU busy most of the time for years. If you are a host with cheap power, the gap between that ~${$(deprHr)} hardware cost and a ~$3 rental rate is the business, and utilization decides whether you see it. Full math: <a href="/gpu/rent-vs-buy-h100/">rent vs buy an H100</a>.</p>
-<div class="callout"><b>Run your own numbers or check a live Vast.ai machine.</b> The calculator is preloaded with 1,000 W, the Ornn $2.92 rate, $36,125 per GPU and 70% utilization. Or enter your Vast.ai <code>machine_id</code> in <a href="/fleet/">Fleet Check</a> to pull live GPU occupancy and 36-month net returns.<br><a class="btn" href="${calc}">Open the per-kW calculator <span aria-hidden="true">→</span></a> <a class="btn ghost" href="/fleet/" style="margin-left:.4rem">Benchmark Vast.ai machine ID <span aria-hidden="true">→</span></a></div>
-<h2 id="faq">H100 rental FAQ</h2>
-${h100Faq.map(([id,q,a])=>`<h3 id="${id}">${q}</h3><p>${a}</p>`).join('\n')}
-<p>Related: <a href="/">mine vs AI calculator</a> · <a href="/gpu/host-earnings/">what GPU hosts earn per GPU</a> · <a href="/gpu/h200/">H200 rent price and H200 vs H100</a> · <a href="/gpu/a100/">A100 rent price per kW</a> · <a href="/guides/rent-out-your-gpu/">rent out your own GPU</a> · <a href="/gpu/rtx-4090/">RTX 4090 rent price and payback</a> · <a href="/methodology/#sources-gpu">GPU defaults and sources</a> · <a href="/asic/">ASIC profitability by model</a> · <a href="/power-prices/">industrial power prices</a>.</p>
-<p class="note">Prices change constantly; this page is updated by hand, last on November 18, 2026. Nothing here is financial advice.</p>
+<p class="note">Earlier reads are kept as dated archives: <a href="/blog/gpu-rental-prices-h100-h200-a100-rtx-4090-october-2026/">October 21 and November 3, 2026</a> (Vast.ai single H100 SXM median $2.20, then $2.40) and <a href="/blog/h100-price-per-hour-across-clouds-october-26-2026/">October 26, 2026 across 7 clouds</a>. Week-by-week medians for every GPU are on the <a href="/gpu/">weekly GPU rent index</a>.</p>
+<p>Related: <a href="/gpu/rent-vs-buy-h100/">rent vs buy an H100</a> · <a href="/gpu/host-earnings/">what GPU hosts earn per GPU</a> · <a href="/gpu/h200/">H200 rent price and H200 vs H100</a> · <a href="/">mine vs AI calculator</a> · <a href="/guides/rent-out-your-gpu/">rent out your own GPU</a> · <a href="/methodology/#sources-gpu">GPU defaults and sources</a> · <a href="/asic/">ASIC profitability by model</a>.</p>
+<p class="note">Prices change constantly; this page is updated by hand, last on December 2, 2026. Nothing here is financial advice.</p>
 <!--signup--></article>
 <section class="cta"><div><h2>Renting out H100s?</h2><p>Connect Vast.ai to Flash to track earnings, fees and payouts by machine. Get help with payments and sync to QuickBooks in one click.</p></div><a class="btn" rel="nofollow" href="/go/flash?c=gpu-h100&amp;p=cta&amp;op=ai_gpu">See Flash for compute providers <span aria-hidden="true">→</span></a></section>`;
-  const ld={"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":title,"description":desc,"url":SITE+url,"dateModified":'2026-11-18',"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"GPU rental prices","item":SITE+'/gpu/'},{"@type":"ListItem","position":2,"name":"NVIDIA H100","item":SITE+url}]}},
-   {"@type":"FAQPage","mainEntity":h100Faq.map(([,q,a])=>({"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}}))}]};
+  // FAQPage JSON-LD from the page's own question H2s and the first paragraph under each (same as ASIC pages, f6ec0fd).
+  const unesc=t=>t.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim().replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+  const qa=[...body.matchAll(/<h2 id="[^"]+">([^<]*\?)<\/h2>\s*<p>([\s\S]*?)<\/p>/g)].map(x=>[unesc(x[1]),unesc(x[2])]).filter(([q,a])=>a.length>40);
+  const ld={"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":title,"description":desc,"url":SITE+url,"dateModified":'2026-12-02',"breadcrumb":{"@type":"BreadcrumbList","name":"Home / GPU rental prices / NVIDIA H100","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":SITE+'/'},{"@type":"ListItem","position":2,"name":"GPU rental prices","item":SITE+'/gpu/'},{"@type":"ListItem","position":3,"name":"NVIDIA H100","item":SITE+url}]}},
+   {"@type":"FAQPage","mainEntity":qa.map(([q,a])=>({"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}}))}]};
   fs.mkdirSync('dist'+url,{recursive:true});fs.writeFileSync('dist'+url+'index.html',a.page({title:`${title} | joulemath`,desc,url,ld,body}));
   const hubFaq=[['faq-h100','How much does it cost to rent an H100 per hour?','On November 30, 2026 one H100 SXM rented for a median $2.03 an hour on Vast.ai (only 6 offers, so noisy), $2.69 on RunPod Community, $4.39 on RunPod Secure and $4.89 on Lambda (1x GPU, published list; 8x is $4.59 per GPU). The Ornn index of executed trades settled at $3.20 on November 29, up 10.0% in a week.'],
    ['faq-week','Are GPU rental prices going up or down this week?','Up for data-center GPUs, down for gaming cards. From November 22 to 29, 2026 the Ornn index rose 23.5% for the H200 (to $7.15), 10.0% for the H100 (to $3.20) and 4.5% for the B200 (to $9.49), while the B300 fell 6.5% (to $10.72). RunPod raised B200 Secure Cloud from $7.99 to $8.99. On the host marketplaces gaming cards cooled: Clore rented share fell from 49.9% to 38.0% and Salad host averages for the RTX 4090 and 5090 fell about 13%.'],
