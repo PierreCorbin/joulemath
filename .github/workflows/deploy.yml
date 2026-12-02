@@ -5,6 +5,7 @@ on:
   # Daily rebuild so build-time live data (ASIC hashprice, power price pages) stays fresh.
   schedule:
     - cron: '17 4 * * *'  # off the top of the hour; GitHub delayed 0 5 runs by 6-8h (Nov 3-9)
+    - cron: '43 16 * * *'  # backup: schedule runs lagged 8-18h (Nov 18-Dec 1) and Dec 2 never fired by 21:31 UTC
   workflow_dispatch:
 jobs:
   deploy:
