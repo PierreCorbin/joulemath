@@ -2,7 +2,7 @@
 // Hashprice is computed at build time from mempool.space; the build fails if the fetch fails (no stale or invented numbers).
 import fs from 'fs';
 import {PLACES} from './power.mjs';
-import {gitDate,stamp} from './dates.mjs';
+import {gitDate,stamp,fmtDay} from './dates.mjs';
 import {STORY} from './asicStory.mjs';
 const SITE='https://joulemath.com';
 const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
@@ -110,6 +110,10 @@ export async function buildAsic(){
   const hp=86400e12/(D*2**32)*reward*btc; // USD per TH/s per day
   // Next difficulty retarget estimate (mempool.space). Optional: if the call fails the pages simply leave the retarget text out.
   const adjR=await fetch('https://mempool.space/api/v1/difficulty-adjustment').then(r=>r.ok?r.json():null).catch(()=>null);
+  // BTC price 30 days before the build (mempool.space historical-price API). Optional: the /asic/ answer leaves the comparison out if it fails.
+  const t30=Math.floor(Date.now()/1000)-30*86400;
+  const h30=await fetch(`https://mempool.space/api/v1/historical-price?currency=USD&timestamp=${t30}`).then(r=>r.ok?r.json():null).catch(()=>null);
+  const p30=h30&&Array.isArray(h30.prices)&&h30.prices[0]&&Number(h30.prices[0].USD)>0?{usd:Number(h30.prices[0].USD),date:new Date((Number(h30.prices[0].time)||t30)*1000).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'})}:null;
   const adj=adjR&&Number.isFinite(adjR.difficultyChange)&&adjR.estimatedRetargetDate?(()=>{const pct=adjR.difficultyChange,d=new Date(adjR.estimatedRetargetDate);
    return {pct,blocks:adjR.remainingBlocks,height:adjR.nextRetargetHeight,hpAfter:hp/(1+pct/100),
     dateTxt:d.toLocaleDateString('en-US',{timeZone:'UTC',weekday:'long',month:'long',day:'numeric'}),timeTxt:d.toLocaleTimeString('en-US',{timeZone:'UTC',hour:'2-digit',minute:'2-digit',hour12:false})+' UTC'};})():null;
@@ -338,18 +342,26 @@ ${mg.map(o=>{const m=o.m,u=UP[m.slug],N=m.newBM;return `<h3 id="${m.slug}">${esc
 <p>${esc(m.intro)}</p>
 <p>Today one grosses about ${$(o.rev)} a day and breaks even at about $${o.be.toFixed(3)}/kWh. A used one sold for a median of $${u.price.toLocaleString('en-US')} (${u.n} eBay sales, middle half ${u.mid}), which pays back in about ${days(u.price,o.rev-o.kwh*0.03)} at $0.03/kWh and ${days(u.price,mgP(o))} at $0.04.${N?` New ones sold for a median of $${N.rows[N.rows.length-1].price.toLocaleString('en-US')} (${N.n} new-condition eBay sales, ${N.window}).`:''}${m.site?' '+esc(m.site):''}</p>
 <p class="note">Specs: <a href="${m.url}">${esc(m.src)}</a> (${m.th} TH/s, ${m.w.toLocaleString('en-US')} W, ${m.jth} J/TH), accessed ${m.specsAccessed||m.accessed||'October 21, 2026'}. Load it into the <a href="/mining-calculator/#m-${m.slug}">ASIC calculator</a> for your own power price and pool fee.</p>`;}).join('\n')}`;
-  const hubFaq=[['faq-most-profitable','What is the most profitable Bitcoin ASIC miner right now?',`On break-even power price, the ${top.m.name} (${top.m.jth} J/TH): it keeps making money up to about $${top.be.toFixed(3)}/kWh at the hashprice on ${day}. The ${low.m.name} (${low.m.jth} J/TH) is the first to go underwater, at about $${low.be.toFixed(3)}/kWh.`],
-   ['faq-how-many',`Which ASIC miners are profitable at $0.05/kWh?`,pos.length?`${pos.length} of the ${rows.length} models we track: ${pos.map(r=>r.m.name).join(', ')}. That's gross of pool fees and the machine price.`:`None of the ${rows.length} models we track cover a $0.05/kWh power bill at today's hashprice.`],
-   ['faq-hydro','Which ASIC miner is best for a hydro or immersion site?',hydroAns],
-   ['faq-used-value','Which used ASIC miner is the best value right now?',usedAns],
-   ['faq-calc','How do you calculate ASIC miner profitability?',`Daily profit = TH/s × hashprice − (watts ÷ 1000 × 24 × power price). Hashprice is what one TH/s earns per day, ${$(hp,4)} on ${day} from mempool.space data. Break-even power price = TH/s × hashprice ÷ daily kWh.`]];
-  const body=`<div class="prose post"><p class="eyebrow">ASIC profitability · ${updated}</p><h1>ASIC miner profitability by model (live)</h1>
-<p class="lead"><b>Short answer (${dshort}):</b> at a hashprice of ${$(hp,4)} per TH/s per day (${$(hp*1000,1)} per PH/s)${prev?`, after ${prevTxt}`:''}, ${pos.length} of ${rows.length} popular Antminer and WhatsMiner models still make money at $0.05/kWh. The ${esc(top.m.name)} has the most room, breaking even at about <b>$${top.be.toFixed(3)}/kWh</b>; the ${esc(low.m.name)} needs power under about <b>$${low.be.toFixed(3)}/kWh</b>. Specs from Bitmain and MicroBT, hashprice from the <a href="https://mempool.space/docs/api">mempool.space API</a>, used prices from <a href="${ING.url}">ING Mining</a>. For your own numbers use the <a href="/mining-calculator/">ASIC miner profitability calculator</a>.</p>
+  // Hub: every H2 is a question opening with a one or two sentence answer built from the live numbers above; FAQPage JSON-LD is read back from those H2s (same as the model pages).
+  const xpC=costBtc(g('antminer-s21-xp'),0.05),s19C=costBtc(g('antminer-s19-xp'),0.05),btcTxt='$'+btc.toLocaleString('en-US');
+  const chg30=p30?` (${btc<p30.usd?'down':'up'} ${Math.abs((btc/p30.usd-1)*100).toFixed(0)}% from $${Math.round(p30.usd).toLocaleString('en-US')} on ${p30.date})`:'';
+  const verdict=pos.length===rows.length?'Yes, for every machine we track at $0.05/kWh.':pos.length===0?'No, not at $0.05/kWh: none of the machines we track cover the power bill.':pos.length*2>=rows.length?'Yes on cheap power and newer machines, no for older ones on average power.':'Only on cheap power with an efficient machine.';
+  const profAns=`<b>Short answer (${dshort}): ${verdict}</b> BTC is ${btcTxt}${chg30} and hashprice is ${$(hp*1000,1)} per PH/s per day (mempool.space). At $0.05/kWh ${pos.length} of ${rows.length} popular Antminer and WhatsMiner models still make money, and the best one, the ${esc(top.m.name)}, spends about ${usd0(xpC.usd)} on power per BTC mined.`;
+  const nowAns=pos.length?`${pos.length} of the ${rows.length} models we track make money at $0.05/kWh: ${pos.map(r=>esc(r.m.name)).join(', ')}. The ${esc(top.m.name)} has the most room, breaking even at about $${top.be.toFixed(3)}/kWh; the ${esc(low.m.name)} goes underwater first, above about $${low.be.toFixed(3)}/kWh.`:`None of the ${rows.length} models we track cover a $0.05/kWh power bill at today's hashprice. The ${esc(top.m.name)} has the most room, breaking even at about $${top.be.toFixed(3)}/kWh.`;
+  const costAns=`In electricity alone at $0.05/kWh, about ${usd0(xpC.usd)} with an Antminer S21 XP and about ${usd0(s19C.usd)} with an Antminer S19 XP, against a BTC price of ${btcTxt} on ${day} (our math, 2% pool fee). That is ${(xpC.share*100).toFixed(0)}% and ${(s19C.share*100).toFixed(0)}% of the coin's price.`;
+  const be2=adj?top.be*adj.hpAfter/hp:0;
+  const adjAns=adj?`The next one is estimated at ${sgn(adj.pct)} around ${adj.dateTxt} (mempool.space, read ${day}). If price and fees hold, hashprice moves from ${$(hp*1000,1)} to about ${$(adj.hpAfter*1000,1)} per PH/s per day and the ${esc(top.m.name)} break-even from about $${top.be.toFixed(3)} to $${be2.toFixed(3)}/kWh.`:'';
+  const body=`<div class="prose post"><p class="eyebrow">ASIC profitability · Last updated <time datetime="${edAsic}">${fmtDay(edAsic)}</time> · numbers recomputed ${when}</p><h1>ASIC miner profitability today, by model</h1>
+<h2 id="is-it-profitable">Is Bitcoin mining profitable today?</h2>
+<p>${profAns}</p>
+<p class="note">${dataLine}${prev?` Last change: ${prevTxt}.`:''} Specs from Bitmain and MicroBT, used prices from <a href="${ING.url}">ING Mining</a>. Your own power price and pool fee: <a href="/mining-calculator/">ASIC miner profitability calculator</a>.</p>
 <h2 id="profitable-now">Which Bitcoin ASIC miners are profitable right now?</h2>
-<p>Daily revenue, profit at $0.05/kWh and break-even power price for each model, using one live hashprice for all of them so they compare fairly.</p>
-<table class="sortable"><caption class="note">Sorted by break-even power price, highest first.<span class="sort-hint" hidden> Tap a column header to re-sort.</span></caption><thead><tr><th>Model</th><th>TH/s</th><th>W</th><th>J/TH</th><th>Revenue / day</th><th>Profit / day at $0.05</th><th aria-sort="descending">Break-even $/kWh</th></tr></thead><tbody>${rows.map(r=>`<tr><td><a href="${r.url}">${r.m.name}</a></td><td data-v="${r.m.th}">${r.m.th}</td><td data-v="${r.m.w}">${r.m.w.toLocaleString('en-US')}</td><td data-v="${r.m.jth}">${r.m.jth}</td><td data-v="${r.rev}">${$(r.rev)}</td><td data-v="${r.p05}">${$(r.p05)}</td><td data-v="${r.be}">$${r.be.toFixed(3)}</td></tr>`).join('')}</tbody></table><script src="/js/sort.js" defer></script>
-<p class="note">${dataLine} Specs from each manufacturer, linked on each model page. Gross revenue, no pool fee or hardware cost.</p>
-<p>What 1 BTC costs in electricity on each machine, at $0.03 to $0.08/kWh and at real industrial prices, is on <a href="/cost-to-mine-1-btc/">the cost to mine 1 BTC</a> page. For your own power price and pool fee, use the <a href="/mining-calculator/">ASIC calculator</a>, or paste your Bitcoin payout address into <a href="/fleet/">Fleet Check</a> to benchmark your last 90 days of on-chain payouts against AI GPU rigs. To see what the same kilowatts earn renting GPUs, try the <a href="/gpu/">GPU rental prices</a> page. Power costs by country are on the <a href="/power-prices/">industrial power prices</a> page, and the formulas are on the <a href="/methodology/">methodology</a> page. Is mining worth it at all? <a href="/guides/is-bitcoin-mining-profitable-2026/">Is Bitcoin mining profitable in 2026?</a> has the break-even power price and the cost to mine 1 BTC.</p>
+<p>${nowAns}</p>
+<table class="sortable"><caption class="note">Sorted by break-even power price, highest first. Power cost per BTC assumes $0.05/kWh and a 2% pool fee.<span class="sort-hint" hidden> Tap a column header to re-sort.</span></caption><thead><tr><th>Model</th><th>TH/s</th><th>W</th><th>J/TH</th><th>Revenue / day</th><th>Profit / day at $0.05</th><th aria-sort="descending">Break-even $/kWh</th><th><a href="/cost-to-mine-1-btc/">Power cost per BTC</a> at $0.05</th></tr></thead><tbody>${rows.map(r=>{const c=costBtc(g(r.m.slug),0.05).usd;return `<tr><td><a href="${r.url}">${r.m.name}</a></td><td data-v="${r.m.th}">${r.m.th}</td><td data-v="${r.m.w}">${r.m.w.toLocaleString('en-US')}</td><td data-v="${r.m.jth}">${r.m.jth}</td><td data-v="${r.rev}">${$(r.rev)}</td><td data-v="${r.p05}">${$(r.p05)}</td><td data-v="${r.be}">$${r.be.toFixed(3)}</td><td data-v="${c}"${c>btc?' class="neg"':''}>${usd0(c)}</td></tr>`;}).join('')}</tbody></table><script src="/js/sort.js" defer></script>
+<p class="note">Gross revenue at the hashprice above, no hardware cost. Power cost per BTC = kWh per day × $0.05 ÷ BTC mined per day after a 2% pool fee (our math, same formula as <a href="/cost-to-mine-1-btc/">cost to mine 1 BTC</a>). Red = more than the ${btcTxt} BTC price; a machine just above break-even can still show red because of the pool fee. Specs from each manufacturer, linked on each model page.</p>
+<h2 id="cost-per-btc">How much does it cost to mine 1 BTC today?</h2>
+<p>${costAns}</p>
+<p>Every model at $0.03 to $0.08/kWh and at real industrial prices, next to public miners' costs: <a href="/cost-to-mine-1-btc/">cost to mine 1 BTC</a>. Your own numbers: <a href="/mining-calculator/">ASIC calculator</a>, or paste your payout address into <a href="/fleet/">Fleet Check</a>. Same kilowatts on GPUs: <a href="/gpu/">GPU rental prices</a>. Power by country: <a href="/power-prices/">industrial power prices</a>. Longer read: <a href="/guides/is-bitcoin-mining-profitable-2026/">Is Bitcoin mining profitable in 2026?</a></p>
 ${mergedHtml}
 <h2 id="hydro-immersion">Which miner suits a hydro or immersion site?</h2>
 <p><b>${esc(hydroAns)}</b></p>
@@ -358,12 +370,21 @@ ${mergedHtml}
 <p><b>${esc(usedAns)}</b></p>
 <table class="sortable"><thead><tr><th>Machine</th><th>Used median (sales)</th><th>$ per TH</th><th>Break-even $/kWh</th><th>Profit / day at $0.04</th><th aria-sort="ascending">Payback at $0.04</th></tr></thead><tbody>${uv.map(r=>`<tr><td><a href="${r.o.url}">${esc(r.o.m.name)}</a></td><td data-v="${r.u.price}">$${r.u.price.toLocaleString('en-US')} (${r.u.n})</td><td data-v="${r.u.price/r.o.m.th}">$${(r.u.price/r.o.m.th).toFixed(2)}</td><td data-v="${r.o.be}">$${r.o.be.toFixed(3)}</td><td data-v="${r.pr}">${$(r.pr)}</td><td data-v="${Number.isFinite(r.pb)?r.pb:1e9}">${days(r.u.price,r.pr)}</td></tr>`).join('')}</tbody></table>
 <p class="note">Used prices: <a href="${ING.url}">${ING.src}</a>, 90-day medians of eBay sales to November 11, 2026, read November 13, 2026. Payback = used price ÷ daily profit at $0.04/kWh (our arithmetic), hashprice held flat, no pool fee, shipping or repairs. The <a href="${g('antminer-s19k-pro').url}">S19k Pro</a>, <a href="${g('antminer-s19-xp').url}">S19 XP</a> and <a href="${g('antminer-s19j-pro').url}">S19j Pro</a> pages compare what a megawatt of each earns and whether to upgrade.</p>
-<h2 id="faq">FAQ</h2>
-${hubFaq.map(([id,q,a])=>`<h3 id="${id}">${esc(q)}</h3>\n<p>${esc(a)}</p>`).join('\n')}<!--signup--></div>
+${adj?`<h2 id="next-adjustment">What will the next difficulty adjustment do to mining profit?</h2>
+<p>${adjAns}</p>
+`:''}<h2 id="how-to-calculate">How do you calculate ASIC miner profitability?</h2>
+<p>Daily profit = TH/s × hashprice − (watts ÷ 1000 × 24 × power price), and break-even power price = TH/s × hashprice ÷ daily kWh. Hashprice is what one TH/s earns per day, ${$(hp,4)} on ${day} from mempool.space data.</p>
+<p>Worked examples and sources: <a href="/methodology/">methodology</a>. Try it with your own inputs in the <a href="/mining-calculator/">mining calculator</a>.</p>
+<!--signup--></div>
 `;
-  const hubLd={"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","name":"ASIC miner profitability by model","url":SITE+'/asic/',"dateModified":edAsic,"breadcrumb":{"@type":"BreadcrumbList","name":"Home / ASIC profitability","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":SITE+'/'},{"@type":"ListItem","position":2,"name":"ASIC profitability","item":SITE+'/asic/'}]}},
-   {"@type":"FAQPage","mainEntity":hubFaq.map(([,q,a])=>({"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}}))}]};
-  fs.writeFileSync('dist/asic/index.html',page({title:`ASIC miner profitability and value by model, ${mon} | joulemath`,desc:`${dshort}: ${pos.length} of ${rows.length} Antminer and WhatsMiner models profit at $0.05/kWh. ${top.m.name} breaks even near $${top.be.toFixed(3)}/kWh. Profit per day, used value, payback.`,url:'/asic/',ld:hubLd,body}));
+  // FAQPage JSON-LD from the hub's own question H2s and the first paragraph under each (visible text, no separate FAQ block).
+  const unescH=t=>t.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim().replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
+  const hubQa=[...body.matchAll(/<h2 id="[^"]+">([^<]*\?)<\/h2>\s*<p>([\s\S]*?)<\/p>/g)].map(x=>[unescH(x[1]),unescH(x[2])]).filter(([q,a])=>a.length>40);
+  const hubTitle=`Is Bitcoin mining profitable today? ASIC profitability ${mon}`;
+  const hubDesc=`${dshort}: BTC ${btcTxt}, hashprice ${$(hp*1000,1)}/PH/day. ${pos.length} of ${rows.length} ASIC miners profit at $0.05/kWh; ${top.m.name} breaks even near $${top.be.toFixed(3)}. Cost per BTC.`;
+  const hubLd={"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","name":hubTitle,"description":hubDesc,"url":SITE+'/asic/',"dateModified":edAsic,"breadcrumb":{"@type":"BreadcrumbList","name":"Home / ASIC profitability","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":SITE+'/'},{"@type":"ListItem","position":2,"name":"ASIC profitability","item":SITE+'/asic/'}]}},
+   {"@type":"FAQPage","mainEntity":hubQa.map(([q,a])=>({"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}}))}]};
+  fs.writeFileSync('dist/asic/index.html',page({title:hubTitle,desc:hubDesc,url:'/asic/',ld:hubLd,body}));
   // /mining-calculator/: fill the build-time markers (snapshot, model presets, compare table, worked example, FAQ, JSON-LD).
   {const f='dist/mining-calculator/index.html';let h=fs.readFileSync(f,'utf8');
    const xp=all.find(a=>a.m.slug==='antminer-s21-xp'),ex=all.find(a=>a.m.slug==='antminer-s19-xp'),exC=ex.kwh*0.05,exP=ex.rev-exC,fee=ex.rev*0.02;
