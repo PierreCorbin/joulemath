@@ -44,36 +44,36 @@ const GAP=[
  ['Nov 30, 2026',3.20,'Nov 29',2.03,6,'data/snapshots/2026-11-30.md'],
  ['Dec 2, 2026',2.87,'Dec 1',2.32,4,'live read today'],
 ];
-// GPU hub table, Nov 30, 2026 (data/snapshots/2026-11-30.md): [gpu, vast median (offers), runpod community, runpod secure, lambda, ornn settled Nov 29, clore median open 1-GPU offer]
+// GPU hub table, Dec 7, 2026 (data/snapshots/2026-12-07.md): [gpu, vast median (offers), runpod community, runpod secure, lambda, ornn settled Dec 6, clore median open 1-GPU offer]
 const CLM='https://api.clore.ai/v1/marketplace';
 const HUB=[
- ['B300','Not checked','$6.94','$10.49','Not checked','$10.72','Not checked'],
- ['B200','$8.60 (4 offers)','$5.98','$8.99','1x $7.99, 8x $7.69','$9.49','Not checked'],
- ['<a href="/gpu/h200/">H200</a>','$4.71 (6 offers)','$3.59','$5.29','Not listed','$7.15','Not checked'],
- ['<a href="/gpu/h200/#nvl">H200 NVL</a>','$3.97 (14 offers)','Not listed','Not listed','Not listed','Not indexed','Not checked'],
+ ['B300','Not checked','$6.94','$9.29','Not checked','$10.45','Not checked'],
+ ['B200','$9.69 (3 offers)','$5.98','$8.99','1x $7.99, 8x $7.69','$8.60','Not checked'],
+ ['<a href="/gpu/h200/">H200</a>','$4.58 (4 offers)','$3.59','$5.29','Not listed','$5.92','Not checked'],
+ ['<a href="/gpu/h200/#nvl">H200 NVL</a>','$4.00 (19 offers)','Not listed','Not listed','Not listed','Not indexed','Not checked'],
  ['GH200','Not checked','Not listed','Not listed','$2.59','Not checked','Not checked'],
- ['<a href="/gpu/h100/">H100 SXM</a>','$2.03 (6 offers)','$2.69','$4.39','1x $4.89, 8x $4.59','$3.20','Not checked'],
- ['H100 NVL','$3.60 (3 offers)','$2.59','$3.19','Not checked','Not indexed','Not checked'],
- ['H100 PCIe','$2.54 (1 offer)','$1.99','$2.89','$3.79','Not indexed','Not checked'],
- ['<a href="/gpu/a100/">A100 SXM</a>','$0.85 (17 offers)','$1.39','$2.19','8x 80 GB $3.19','$1.06','Not checked'],
- ['<a href="/gpu/a100/">A100 PCIe</a>','$0.67 (11 offers)','$1.19','$2.09','40 GB $1.99','Not indexed','Not checked'],
- ['RTX PRO 6000','Not checked','$1.69','$2.69','Not checked','$1.52 (WS)','Not checked'],
- ['L40S','$0.75 (14 offers)','$0.79','$1.09','Not checked','Not indexed','Not checked'],
- ['<a href="/gpu/rtx-5090/">RTX 5090</a>','$0.60 (64 offers)','$0.69','$1.39','Not listed','$0.67','$0.63 ($15.00/day)'],
- ['<a href="/gpu/rtx-4090/">RTX 4090</a>','$0.44 (64 offers)','$0.34','$0.89','Not listed','Not indexed','$0.46 ($10.94/day)'],
- ['RTX 3090','$0.20 (63 offers)','$0.22','$0.50','Not listed','Not indexed','$0.17 ($4.00/day)'],
+ ['<a href="/gpu/h100/">H100 SXM</a>','$3.47 (6 offers)','$2.69','$4.39','1x $4.89, 8x $4.59','$2.85','Not checked'],
+ ['H100 NVL','$3.17 (7 offers)','$2.59','$3.19','Not checked','Not indexed','Not checked'],
+ ['H100 PCIe','$2.44 (3 offers)','$1.99','$2.89','$3.79','Not indexed','Not checked'],
+ ['<a href="/gpu/a100/">A100 SXM</a>','$0.80 (29 offers)','$1.39','$2.19','8x 80 GB $3.19','$0.94','Not checked'],
+ ['<a href="/gpu/a100/">A100 PCIe</a>','$0.74 (23 offers)','$1.19','$2.09','40 GB $1.99','Not indexed','Not checked'],
+ ['RTX PRO 6000','Not checked','$1.69','$2.69','Not checked','$1.50 (WS)','Not checked'],
+ ['L40S','$0.77 (12 offers)','$0.79','$1.09','Not checked','Not indexed','Not checked'],
+ ['<a href="/gpu/rtx-5090/">RTX 5090</a>','$0.60 (64 offers)','$0.69','$1.39','Not listed','$0.66','$0.56 ($13.33/day)'],
+ ['<a href="/gpu/rtx-4090/">RTX 4090</a>','$0.43 (64 offers)','$0.34','$0.89','Not listed','Not indexed','$0.46 ($10.94/day)'],
+ ['RTX 3090','$0.22 (64 offers)','$0.22','$0.50','Not listed','Not indexed','$0.17 ($4.00/day)'],
 ];
-// Weekly index (our snapshots): [gpu, vast Nov 16, Nov 23, Nov 30, ornn settled Nov 15, Nov 22, Nov 29, what moved]
+// Weekly index (our snapshots): [gpu, vast Nov 23, Nov 30, Dec 7, ornn settled Nov 22, Nov 29, Dec 6, what moved]
 const WEEK=[
- ['H100 SXM','$2.10 (8)','$2.33 (5)','$2.03 (6)','$3.06','$2.91','$3.20','Ornn up 10.0% in a week, back above $3. Vast median down 13.1% on only 6 offers (noisy), so the gap between real trades and cheap single-GPU asks widened to about 37%.'],
- ['H200','$4.34 (7)','$4.44 (6)','$4.71 (6)','$6.28','$5.79','$7.15','Biggest move of the week: Ornn up 23.5%, rising on six of seven days. Vast up 5.9%.'],
- ['H200 NVL','$4.27 (12)','$3.94 (17)','$3.97 (14)','Not indexed','Not indexed','Not indexed','Flat, and still well under the H200 SXM on Vast.'],
- ['B200','$9.96 (4)','$8.13 (5)','$8.60 (4)','$9.66','$9.08','$9.49','Ornn up 4.5% after six straight down days. RunPod Secure went from $7.99 to $8.99 (page dated Nov 26).'],
- ['A100 SXM','$0.67 (23)','$0.85 (31)','$0.85 (17)','$1.02','$0.99','$1.06','Vast flat with fewer offers; Ornn up 7.1%.'],
- ['L40S','$0.80 (8)','$0.80 (12)','$0.75 (14)','Not indexed','Not indexed','Not indexed','Vast down 5.8%.'],
- ['RTX 5090','$0.678','$0.593','$0.602','$0.68','$0.66','$0.67','Flat on Vast and Ornn. Clore open-offer median down 25% to $15.00/day as its rented share fell from 61% to 46%.'],
- ['RTX 4090','$0.47','$0.469','$0.444','Not indexed','Not indexed','Not indexed','Vast down 5.2%. Salad host average down 13.2% to $0.2275 per switched-on hour (Nov 22 to 28).'],
- ['RTX 3090','$0.216','$0.216','$0.202','Not indexed','Not indexed','Not indexed','Vast down 6.4%.'],
+ ['H100 SXM','$2.33 (5)','$2.03 (6)','$3.47 (6)','$2.91','$3.20','$2.85','Ornn down 10.9% in a week, back under $3. Vast median up 71% on only 6 offers because the cheapest offers left (low $1.74 to $2.16), so that jump is noise.'],
+ ['H200','$4.44 (6)','$4.71 (6)','$4.58 (4)','$5.79','$7.15','$5.92','Biggest move of the week: Ornn down 17.2%, lower on six of seven days after last week\'s 23.5% rise. Vast down 2.8% on 4 offers.'],
+ ['H200 NVL','$3.94 (17)','$3.97 (14)','$4.00 (19)','Not indexed','Not indexed','Not indexed','Flat, and still under the H200 SXM on Vast.'],
+ ['B200','$8.13 (5)','$8.60 (4)','$9.69 (3)','$9.08','$9.49','$8.60','Ornn down 9.4%, lower every day of the week. Vast median up 12.7% on only 3 offers. RunPod Secure unchanged at $8.99; B300 Secure cut from $10.49 to $9.29 (page dated Dec 3).'],
+ ['A100 SXM','$0.85 (31)','$0.85 (17)','$0.80 (29)','$0.99','$1.06','$0.94','Vast down 4.9% on more offers; Ornn down 11.3%.'],
+ ['L40S','$0.80 (12)','$0.75 (14)','$0.77 (12)','Not indexed','Not indexed','Not indexed','Vast up 2.4%.'],
+ ['RTX 5090','$0.593','$0.602','$0.602','$0.66','$0.67','$0.66','Flat on Vast, Ornn down 1.5%. Clore open-offer median down 11% to $13.33/day, rented share of 5090 servers 46% to 38%.'],
+ ['RTX 4090','$0.469','$0.444','$0.430','Not indexed','Not indexed','Not indexed','Vast down 3.2%. Salad host average down 10.5% to $0.2035 per switched-on hour (Nov 29 to Dec 5).'],
+ ['RTX 3090','$0.216','$0.202','$0.219','Not indexed','Not indexed','Not indexed','Vast up 8.6%, still the cheapest card in the table.'],
 ];
 const UTIL=0.7, W=1000; // our assumptions: 70% of hours rented, 1,000 W per H100 SXM incl. its server share
 const RATES=[['Ornn index',2.87],['RunPod Community',2.69],['Vast median',2.32]];
@@ -147,26 +147,26 @@ ${RENT.map(([n,u,d,s,p])=>`<tr><td><a href="${u}">${n}</a></td><td>${d}</td><td>
   const ld={"@context":"https://schema.org","@graph":[{"@type":"WebPage","name":title,"description":desc,"url":SITE+url,"dateModified":'2026-12-02',"breadcrumb":{"@type":"BreadcrumbList","name":"Home / GPU rental prices / NVIDIA H100","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":SITE+'/'},{"@type":"ListItem","position":2,"name":"GPU rental prices","item":SITE+'/gpu/'},{"@type":"ListItem","position":3,"name":"NVIDIA H100","item":SITE+url}]}},
    {"@type":"FAQPage","mainEntity":qa.map(([q,a])=>({"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}}))}]};
   fs.mkdirSync('dist'+url,{recursive:true});fs.writeFileSync('dist'+url+'index.html',a.page({title:`${title} | joulemath`,desc,url,ld,body}));
-  const hubFaq=[['faq-h100','How much does it cost to rent an H100 per hour?','On November 30, 2026 one H100 SXM rented for a median $2.03 an hour on Vast.ai (only 6 offers, so noisy), $2.69 on RunPod Community, $4.39 on RunPod Secure and $4.89 on Lambda (1x GPU, published list; 8x is $4.59 per GPU). The Ornn index of executed trades settled at $3.20 on November 29, up 10.0% in a week.'],
-   ['faq-week','Are GPU rental prices going up or down this week?','Up for data-center GPUs, down for gaming cards. From November 22 to 29, 2026 the Ornn index rose 23.5% for the H200 (to $7.15), 10.0% for the H100 (to $3.20) and 4.5% for the B200 (to $9.49), while the B300 fell 6.5% (to $10.72). RunPod raised B200 Secure Cloud from $7.99 to $8.99. On the host marketplaces gaming cards cooled: Clore rented share fell from 49.9% to 38.0% and Salad host averages for the RTX 4090 and 5090 fell about 13%.'],
-   ['faq-cheapest','What is the cheapest GPU to rent?','Of the cards in the table, the RTX 3090: a median $0.20 an hour on Vast.ai and $0.22 on RunPod Community on November 30, 2026. For data-center GPUs, an A100 SXM had a Vast.ai median of $0.85 (17 offers) and RunPod Community listed $1.39.'],
-   ['faq-b200','How much does a B200 cost to rent?','On November 30, 2026 RunPod listed the B200 at $5.98 an hour on Community Cloud and $8.99 on Secure Cloud (page dated November 26, up from $7.99). Lambda listed $7.99 for 1x and $7.69 per GPU for 8x. Vast.ai had 4 single-GPU on-demand offers, $7.50 to $11.89, median $8.60. The Ornn B200 index settled at $9.49 on November 29.'],
+  const hubFaq=[['faq-h100','How much does it cost to rent an H100 per hour?','On December 7, 2026 one H100 SXM rented for a median $3.47 an hour on Vast.ai (only 6 offers, so noisy), $2.69 on RunPod Community, $4.39 on RunPod Secure and $4.89 on Lambda (1x GPU, published list; 8x is $4.59 per GPU). The Ornn index of executed trades settled at $2.85 on December 6, down 10.9% in a week.'],
+   ['faq-week','Are GPU rental prices going up or down this week?','Down this week. From November 29 to December 6, 2026 the Ornn index fell 17.2% for the H200 (to $5.92), 10.9% for the H100 (to $2.85), 9.4% for the B200 (to $8.60) and 2.5% for the B300 (to $10.45), after rising the week before. RunPod cut B300 Secure Cloud from $10.49 to $9.29. On the host marketplaces gaming cards cooled again: Clore rented share fell from 38.0% to 35.4% and Salad host averages fell 10.5% for the RTX 4090 and 5.2% for the 5090.'],
+   ['faq-cheapest','What is the cheapest GPU to rent?','Of the cards in the table, the RTX 3090: a median $0.22 an hour on Vast.ai and $0.22 on RunPod Community on December 7, 2026. For data-center GPUs, an A100 SXM had a Vast.ai median of $0.80 (29 offers) and RunPod Community listed $1.39.'],
+   ['faq-b200','How much does a B200 cost to rent?','On December 7, 2026 RunPod listed the B200 at $5.98 an hour on Community Cloud and $8.99 on Secure Cloud. Lambda listed $7.99 for 1x and $7.69 per GPU for 8x. Vast.ai had 3 single-GPU on-demand offers, $7.50 to $11.89, median $9.69. The Ornn B200 index settled at $8.60 on December 6, down 9.4% in a week.'],
    ['faq-why-differ','Why do GPU rental prices differ so much between providers?','Vast.ai and Clore are marketplaces where hosts set their own prices, so rates move with supply and how many cards are already rented. RunPod and Lambda post fixed on-demand prices, and RunPod Secure Cloud runs in data centers, which costs more than Community Cloud. Ornn is an index of executed trades, not a list price.'],
    ['faq-rent-out','Can I rent out my own GPU?','Yes, if it is a gaming card on Salad, or a dedicated Linux box on Vast.ai or Clore. RunPod Community Cloud is closed to new hosts. What a 4090, 5090 or 3090 keeps after power is in our guide to renting out your GPU.']];
-  const hubBody=`<div class="prose post"><p class="eyebrow">GPU rental prices · Updated November 30, 2026</p><h1>GPU rental prices per hour: H100, H200, B200, A100, RTX 5090, 4090</h1>
-<p class="lead"><b>Short answer (Nov 30, 2026):</b> one <b>H100 SXM</b> rents for <b>$2.03 to $4.89 an hour</b> (Vast.ai median $2.03 on only 6 offers, RunPod Community $2.69, Lambda 1x $4.89), an <b>H200</b> for $3.59 to $5.29 on self-serve clouds, a <b>B200</b> for $5.98 to $8.99 and an <b>RTX 4090</b> for $0.34 to $0.46. The <a href="${ORNN}">Ornn index</a> of real trades settled November 29 at <b>$3.20</b> for the H100, up 10.0% in a week, and $7.15 for the H200, up 23.5%. Every price below is per GPU-hour, dated and linked.</p>
-<p class="note">Last updated November 30, 2026. We re-read every source each week and keep the old reads, so this page doubles as a weekly GPU rent index.</p>
+  const hubBody=`<div class="prose post"><p class="eyebrow">GPU rental prices · Updated December 7, 2026</p><h1>GPU rental prices per hour: H100, H200, B200, A100, RTX 5090, 4090</h1>
+<p class="lead"><b>Short answer (Dec 7, 2026):</b> one <b>H100 SXM</b> rents for <b>$2.69 to $4.89 an hour</b> (RunPod Community $2.69, Vast.ai median $3.47 on only 6 offers, Lambda 1x $4.89), an <b>H200</b> for $3.59 to $5.29 on self-serve clouds, a <b>B200</b> for $5.98 to $8.99 and an <b>RTX 4090</b> for $0.34 to $0.46. The <a href="${ORNN}">Ornn index</a> of real trades settled December 6 at <b>$2.85</b> for the H100, down 10.9% in a week, and $5.92 for the H200, down 17.2%. Every price below is per GPU-hour, dated and linked.</p>
+<p class="note">Last updated December 7, 2026. We re-read every source each week and keep the old reads, so this page doubles as a weekly GPU rent index.</p>
 <h2 id="prices">How much does it cost to rent a GPU per hour?</h2>
 <table><thead><tr><th>GPU</th><th><a href="${VAST}">Vast.ai</a> median, 1 GPU</th><th><a href="${RP}">RunPod</a> Community</th><th>RunPod Secure</th><th><a href="${LAM}">Lambda</a></th><th><a href="${ORNN}">Ornn index</a></th><th><a href="${CLM}">Clore</a> median, 1 GPU</th></tr></thead><tbody>
 ${HUB.map(r=>`<tr>${r.map((c,k)=>k?`<td>${c}</td>`:`<td><b>${c}</b></td>`).join('')}</tr>`).join('\n')}
 </tbody></table>
-<p class="note">What renters pay, USD per GPU-hour, read November 30, 2026. Vast.ai: our query of its public offers API at 09:06 CET, rentable, on-demand, exactly one GPU; offer counts stop at 64, and anything under about 10 offers is a thin, noisy sample. RunPod: pricing page dated November 26, 2026, read 09:06 CET. Lambda: on-demand, plus tax, read 09:06 CET (its pricing page now lives at lambda.com); no H200 instance listed. Ornn: OCPI settlement prices for November 29, 2026 (free-tier index). Clore: median listed price of open single-GPU servers from its public marketplace API at 09:06 CET, per day divided by 24 (our math). "Not checked" means we did not read that price, not that it does not exist.</p>
+<p class="note">What renters pay, USD per GPU-hour, read December 7, 2026. Vast.ai: our query of its public offers API at 08:59 CET, rentable, on-demand, exactly one GPU; offer counts stop at 64, and anything under about 10 offers is a thin, noisy sample. RunPod: pricing page dated December 3, 2026, read 08:59 CET. Lambda: on-demand, plus tax, read 08:59 CET (its pricing page now lives at lambda.com); no H200 instance listed. Ornn: OCPI settlement prices for December 6, 2026 (free-tier index). Clore: median listed price of open single-GPU servers from its public marketplace API at 08:59 CET, per day divided by 24 (our math). "Not checked" means we did not read that price, not that it does not exist.</p>
 <h2 id="weekly">How did GPU rental prices move this week?</h2>
-<p>Up for data-center cards, down for gaming cards. The Ornn H200 index went from $5.79 to $7.15 between the November 22 and November 29 settles, and the H100 from $2.91 to $3.20. RunPod updated its page on November 26 and raised Secure Cloud prices on the B200 ($7.99 to $8.99) and B300 ($8.99 to $10.49); Community Cloud did not change, and neither did Lambda. Our three weekly reads side by side:</p>
-<table><thead><tr><th>GPU</th><th>Vast Nov 16</th><th>Vast Nov 23</th><th>Vast Nov 30</th><th>Ornn Nov 15</th><th>Ornn Nov 22</th><th>Ornn Nov 29</th><th>What moved</th></tr></thead><tbody>
+<p>Down across the board. The Ornn H200 index went from $7.15 to $5.92 between the November 29 and December 6 settles, the H100 from $3.20 to $2.85 and the B200 from $9.49 to $8.60, after a week of rises. RunPod updated its page on December 3 and cut B300 Secure Cloud from $10.49 to $9.29; the B200 stayed at $8.99, Community Cloud did not change, and neither did Lambda. Our three weekly reads side by side:</p>
+<table><thead><tr><th>GPU</th><th>Vast Nov 23</th><th>Vast Nov 30</th><th>Vast Dec 7</th><th>Ornn Nov 22</th><th>Ornn Nov 29</th><th>Ornn Dec 6</th><th>What moved</th></tr></thead><tbody>
 ${WEEK.map(r=>`<tr>${r.map((c,k)=>k?`<td>${c}</td>`:`<td><b>${c}</b></td>`).join('')}</tr>`).join('\n')}
 </tbody></table>
-<p class="note">Vast medians (offer count in brackets) from our snapshots of November 16, 23 and 30, 2026, same filter each time; Ornn settles from its <a href="https://data.ornn.com/api/public-index/gpu/H100%20SXM/index-history">index history</a>. Percent changes are our math. On Clore, 38.0% of 2,935 listed servers were rented at the November 30 read (49.9% on November 23). Salad host averages are from its <a href="https://cdn.salad.com/site-data/earning-rates.json">earning rates</a> for November 22 to 28. Raw reads: <a href="https://github.com/PierreCorbin/joulemath/tree/main/data/snapshots">data/snapshots on GitHub</a>.</p>
+<p class="note">Vast medians (offer count in brackets) from our snapshots of November 23, November 30 and December 7, 2026, same filter each time; Ornn settles from its <a href="https://data.ornn.com/api/public-index/gpu/H100%20SXM/index-history">index history</a>. Percent changes are our math. On Clore, 35.4% of 2,888 listed servers were rented at the December 7 read (38.0% on November 30). Salad host averages are from its <a href="https://cdn.salad.com/site-data/earning-rates.json">earning rates</a> for November 29 to December 5. Raw reads: <a href="https://github.com/PierreCorbin/joulemath/tree/main/data/snapshots">data/snapshots on GitHub</a>.</p>
 <h2 id="pages">Which GPUs have full pages?</h2>
 <ul><li><a href="${url}">NVIDIA H100 rental price per hour</a>: SXM vs PCIe specs, Ornn, RunPod, Lambda and Vast.ai prices, and profit per kW.</li><li><a href="/gpu/rent-vs-buy-h100/">Rent vs buy an H100</a>: what owning costs per GPU-hour, the utilization where buying wins, and host payback.</li><li><a href="/gpu/host-earnings/">What GPU hosts earn per GPU</a>: host rates per hour on Vast, Clore and Salad, platform fees, how often cards get rented and monthly net after power.</li><li><a href="/gpu/h200/">NVIDIA H200 rental price per hour</a>: RunPod, Vast.ai, Nebius and Ornn prices, why the trade index runs higher, H200 vs H100, and profit per kW.</li><li><a href="/gpu/a100/">NVIDIA A100 rental price per hour</a>: SXM vs PCIe specs, Ornn, RunPod, Lambda and Vast.ai prices, and profit per kW.</li><li><a href="/gpu/rtx-4090/">NVIDIA RTX 4090</a>: Vast.ai, RunPod, Clore and SaladCloud prices, used card prices, power cost and owner payback.</li><li><a href="/gpu/rtx-5090/">NVIDIA RTX 5090 rent price per hour</a>: Vast.ai, RunPod, Ornn, Clore and SaladCloud prices, what a 5090 host earns, used card prices and payback.</li></ul>
 <p>Own a gaming card? <a href="/guides/rent-out-your-gpu/">What renting out an RTX 4090, 5090 or 3090 earns after power</a>, and <a href="/gpu/host-earnings/">what hosts keep per GPU on Vast, Clore and Salad</a>. Or compare against mining in the <a href="/">per-kW calculator</a>, and see what the same kilowatts earn on the <a href="/asic/">ASIC pages</a>.</p>
@@ -175,10 +175,10 @@ ${WEEK.map(r=>`<tr>${r.map((c,k)=>k?`<td>${c}</td>`:`<td><b>${c}</b></td>`).join
 ${hubFaq.map(([id,q,a])=>`<h3 id="${id}">${q}</h3>\n<p>${a}</p>`).join('\n')}
 <p>Already hosting GPUs? Benchmark a Vast.ai machine in <a href="/fleet/">Fleet Check</a>.</p></div>
 `;
-  const hubLd={"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","name":"GPU rental prices per hour","url":SITE+'/gpu/',"dateModified":'2026-11-30',"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":SITE+'/'},{"@type":"ListItem","position":2,"name":"GPU rental prices","item":SITE+'/gpu/'}]}},
+  const hubLd={"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","name":"GPU rental prices per hour","url":SITE+'/gpu/',"dateModified":'2026-12-07',"breadcrumb":{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":SITE+'/'},{"@type":"ListItem","position":2,"name":"GPU rental prices","item":SITE+'/gpu/'}]}},
    {"@type":"FAQPage","mainEntity":hubFaq.map(([,q,a])=>({"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}}))}]};
-  fs.writeFileSync('dist/gpu/index.html',a.page({title:'GPU rental prices per hour, Nov 2026: H100, H200, B200, RTX 5090',desc:'GPU rent per hour, Nov 30, 2026: H100 $2.03 to $4.89, H200 $3.59 to $7.15, B200 $5.98 to $9.49, plus A100, RTX 5090 and 4090. Weekly moves, every price dated.',url:'/gpu/',ld:hubLd,body:hubBody}));
-  // /calculators/ (static src page): dated short answer, question H2s and FAQPage, filled at build from live hashprice and the Nov 30 GPU read above.
+  fs.writeFileSync('dist/gpu/index.html',a.page({title:'GPU rental prices per hour, Dec 2026: H100, H200, B200, RTX 5090',desc:'GPU rent per hour, Dec 7, 2026: H100 $2.69 to $4.89, H200 $3.59 to $5.92, B200 $5.98 to $9.69, plus A100, RTX 5090 and 4090. Weekly moves, every price dated.',url:'/gpu/',ld:hubLd,body:hubBody}));
+  // /calculators/ (static src page): dated short answer, question H2s and FAQPage, filled at build from live hashprice and the Dec 7 GPU read above.
   {const cf='dist/calculators/index.html';let ch=fs.readFileSync(cf,'utf8');const xp=a.models.find(o=>o.m.slug==='antminer-s21-xp');
    const esc=t=>t.replace(/&/g,'&amp;').replace(/"/g,'&quot;');
    const cdesc=`${a.dshort}: hashprice ${$(a.hp,4)}/TH/s/day, an S21 XP breaks even near $${xp.be.toFixed(3)}/kWh, an H100 rents for $2.69/hr on RunPod. Free ASIC, GPU and per-kW calculators.`;
