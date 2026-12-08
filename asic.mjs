@@ -168,7 +168,7 @@ ${body}
     const html=`<h2 id="cost-per-btc">How much does it cost to mine 1 Bitcoin with ${/^[AEIOU]/.test(n)?'an':'a'} ${esc(n)}?</h2>
 <p><b>${esc(ans)}</b></p>
 <table><thead><tr><th>Power price</th><th>Electricity per BTC</th><th>Share of BTC price</th><th>Left per BTC after power</th></tr></thead><tbody>${P.map(p=>{const c=costBtc(r0,p);return `<tr${p===0.05?' class="hl"':''}><td>$${p.toFixed(2)}/kWh</td><td>${usd0(c.usd)}</td><td>${(c.share*100).toFixed(0)}%</td><td>${usd0(btc-c.usd)}</td></tr>`;}).join('')}</tbody></table>
-<p class="note">Our arithmetic, with a 2% pool fee and electricity only, at the mempool.space hashprice and BTC price on ${day}. Every model side by side, at real industrial power prices and next to public miners' costs: <a href="/cost-to-mine-1-btc/">cost to mine 1 BTC</a>.</p>
+<p class="note">Our arithmetic, with a 2% pool fee and electricity only, at the mempool.space hashprice and BTC price on ${day}. Every model side by side, at real industrial power prices and next to public miners' costs: <a href="/cost-to-mine-1-btc/">cost to mine 1 BTC</a>. Break-even $/kWh and shutdown BTC price for every current ASIC, S23 Hyd. and SealMiner included: <a href="/bitcoin-miner-break-even-power-price/">Bitcoin miner break-even power price</a>.</p>
 ${rt}`;
     return {html,faq};
   }
@@ -361,7 +361,7 @@ ${mg.map(o=>{const m=o.m,u=UP[m.slug],N=m.newBM;return `<h3 id="${m.slug}">${esc
 <p class="note">Gross revenue at the hashprice above, no hardware cost. Power cost per BTC = kWh per day × $0.05 ÷ BTC mined per day after a 2% pool fee (our math, same formula as <a href="/cost-to-mine-1-btc/">cost to mine 1 BTC</a>). Red = more than the ${btcTxt} BTC price; a machine just above break-even can still show red because of the pool fee. Specs from each manufacturer, linked on each model page.</p>
 <h2 id="cost-per-btc">How much does it cost to mine 1 BTC today?</h2>
 <p>${costAns}</p>
-<p>Every model at $0.03 to $0.08/kWh and at real industrial prices, next to public miners' costs: <a href="/cost-to-mine-1-btc/">cost to mine 1 BTC</a>. Your own numbers: <a href="/mining-calculator/">ASIC calculator</a>, or paste your payout address into <a href="/fleet/">Fleet Check</a>. Same kilowatts on GPUs: <a href="/gpu/">GPU rental prices</a>. Power by country: <a href="/power-prices/">industrial power prices</a>. Longer read: <a href="/guides/is-bitcoin-mining-profitable-2026/">Is Bitcoin mining profitable in 2026?</a></p>
+<p>Every model at $0.03 to $0.08/kWh and at real industrial prices, next to public miners' costs: <a href="/cost-to-mine-1-btc/">cost to mine 1 BTC</a>. Break-even $/kWh and shutdown BTC price, S23 Hyd. and SealMiner A3 Pro included: <a href="/bitcoin-miner-break-even-power-price/">Bitcoin miner break-even power price</a>. Your own numbers: <a href="/mining-calculator/">ASIC calculator</a>, or paste your payout address into <a href="/fleet/">Fleet Check</a>. Same kilowatts on GPUs: <a href="/gpu/">GPU rental prices</a>. Power by country: <a href="/power-prices/">industrial power prices</a>. Longer read: <a href="/guides/is-bitcoin-mining-profitable-2026/">Is Bitcoin mining profitable in 2026?</a></p>
 ${mergedHtml}
 <h2 id="hydro-immersion">Which miner suits a hydro or immersion site?</h2>
 <p><b>${esc(hydroAns)}</b></p>
@@ -401,7 +401,7 @@ ${adj?`<h2 id="next-adjustment">What will the next difficulty adjustment do to m
 <h2 id="by-model">Which ASIC miners are profitable today?</h2>
 <p>Every model at the same live hashprice (${$(hp,4)} per TH/s per day on ${day}), most efficient first. Tap Load to put a model into the calculator.</p>
 <table><thead><tr><th>Model</th><th>TH/s</th><th>W</th><th>J/TH</th><th>Revenue / day</th><th>Profit / day at $0.05</th><th>Break-even $/kWh</th><th></th></tr></thead><tbody>${tb}</tbody></table>
-<p class="note">${dataLine} Specs from each manufacturer, linked on each <a href="/asic/">model page</a>. Gross of pool fee and hardware cost, 24 hours a day at spec.</p>
+<p class="note">${dataLine} Specs from each manufacturer, linked on each <a href="/asic/">model page</a>. Gross of pool fee and hardware cost, 24 hours a day at spec. Newer machines (S23 Hyd., SealMiner A3 Pro) and shutdown BTC prices: <a href="/bitcoin-miner-break-even-power-price/">Bitcoin miner break-even power price</a>.</p>
 <p>Buying used? The <a href="/asic/antminer-s19k-pro/">S19k Pro</a> and <a href="/asic/antminer-s19j-pro/">S19j Pro</a> pages and the <a href="/asic/#antminer-s19-xp">S19 XP section</a> compare eBay sold prices, payback and what a megawatt of each earns. Building a hydro or immersion site? The <a href="/asic/whatsminer-m63s/">WhatsMiner M63S</a> (hydro) and <a href="/asic/whatsminer-m66s/">M66S</a> (immersion) pages work out the cost of a megawatt and whether it pays back inside the warranty.</p>
 <h2 id="how-to">How do you calculate ASIC miner profitability?</h2>
 <p>Four steps. Worked example: an ${esc(ex.m.name)} (${ex.m.th} TH/s, ${ex.m.w.toLocaleString('en-US')} W) at $0.05/kWh with a 2% pool fee, at the network numbers on ${day}.</p>
