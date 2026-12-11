@@ -14,7 +14,7 @@ const OLD=['antminer-s21-xp','whatsminer-m70s','antminer-s21','antminer-s19k-pro
 // Read December 8, 2026 on the manufacturer pages linked. Bitmain gives the S23 Hyd. as "up to 580T" at "as low as 9.5 J/T";
 // watts = TH/s x J/TH (our math), as with the MicroBT shop listings. Bitdeer lists TH/s, W and J/TH on each shop page.
 const READ='December 8, 2026';
-const NEW=[
+export const NEW=[
  {slug:'antminer-s23-hyd',name:'Antminer S23 Hyd.',th:580,jth:9.5,w:5510,cool:'hydro',derivedW:true,
   src:'Bitmain, WDMS 2025 launch news',url:'https://www.bitmain.com/news-detail/wdms-2025-successfully-held-in-las-vegas-396',srcDate:'May 29, 2025'},
  {slug:'sealminer-a3-pro-hydro',name:'SealMiner A3 Pro Hydro',th:660,jth:12.5,w:8250,cool:'hydro',

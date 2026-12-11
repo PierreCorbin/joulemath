@@ -147,7 +147,7 @@ ${body}
   // Build-date labels for titles, metas and dated short answers (never hardcoded months).
   const mon=now.toLocaleDateString('en-US',{timeZone:'UTC',month:'short',year:'numeric'}), dshort=now.toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric',year:'numeric'});
   // Last difficulty adjustment (mempool.space difficulty-adjustment API: previousRetarget %, previousTime). Optional, left out if missing.
-  const prev=adjR&&Number.isFinite(adjR.previousRetarget)&&Number.isFinite(adjR.previousTime)?{pct:adjR.previousRetarget,date:new Date(adjR.previousTime*1000).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'})}:null;
+  const prev=adjR&&Number.isFinite(adjR.previousRetarget)&&Number.isFinite(adjR.previousTime)?{pct:adjR.previousRetarget,time:adjR.previousTime,date:new Date(adjR.previousTime*1000).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'})}:null;
   const prevPct=prev?(prev.pct>0?'+':'-')+Math.abs(prev.pct).toFixed(2)+'%':'';
   const prevTxt=prev?`the ${prev.date} difficulty adjustment (${prevPct}, mempool.space)`:'';
   // Every model's revenue and break-even at the same live hashprice, so each page can show where it ranks.
@@ -320,7 +320,7 @@ ${slots}
     fs.mkdirSync('dist'+url,{recursive:true});fs.writeFileSync('dist'+url+'index.html',page({title:m.ctr?title:`${title} | joulemath`,desc,url,ld,body}));
   }
   rows.sort((a,b)=>b.be-a.be);
-  const top=rows[0],low=rows[rows.length-1],pos=rows.filter(r=>r.p05>0);
+  const top=rows[0],low=rows[rows.length-1],pos=rows.filter(r=>r.rev*0.98-r.rev/r.be*0.05>0); // after a 2% pool fee, same basis as /mining-calculator/
   // Hydro and immersion: one megawatt of M63S / M66S vs the air-cooled M60S, at MicroBT list prices.
   const g=s=>all.find(a=>a.m.slug===s),mwOf=o=>{const cnt=Math.floor(1e6/o.m.w),prof=cnt*(o.rev-o.kwh*0.04);return {cnt,prof,capex:cnt*o.m.new.price};},kk=v=>Math.round(v).toLocaleString('en-US');
   const m63=g('whatsminer-m63s'),m66=g('whatsminer-m66s'),m60=g('whatsminer-m60s'),w63=mwOf(m63),w66=mwOf(m66),w60=mwOf(m60);
@@ -346,8 +346,8 @@ ${mg.map(o=>{const m=o.m,u=UP[m.slug],N=m.newBM;return `<h3 id="${m.slug}">${esc
   const xpC=costBtc(g('antminer-s21-xp'),0.05),s19C=costBtc(g('antminer-s19-xp'),0.05),btcTxt='$'+btc.toLocaleString('en-US');
   const chg30=p30?` (${btc<p30.usd?'down':'up'} ${Math.abs((btc/p30.usd-1)*100).toFixed(0)}% from $${Math.round(p30.usd).toLocaleString('en-US')} on ${p30.date})`:'';
   const verdict=pos.length===rows.length?'Yes, for every machine we track at $0.05/kWh.':pos.length===0?'No, not at $0.05/kWh: none of the machines we track cover the power bill.':pos.length*2>=rows.length?'Yes on cheap power and newer machines, no for older ones on average power.':'Only on cheap power with an efficient machine.';
-  const profAns=`<b>Short answer (${dshort}): ${verdict}</b> BTC is ${btcTxt}${chg30} and hashprice is ${$(hp*1000,1)} per PH/s per day (mempool.space). At $0.05/kWh ${pos.length} of ${rows.length} popular Antminer and WhatsMiner models still make money, and the best one, the ${esc(top.m.name)}, spends about ${usd0(xpC.usd)} on power per BTC mined.`;
-  const nowAns=pos.length?`${pos.length} of the ${rows.length} models we track make money at $0.05/kWh: ${pos.map(r=>esc(r.m.name)).join(', ')}. The ${esc(top.m.name)} has the most room, breaking even at about $${top.be.toFixed(3)}/kWh; the ${esc(low.m.name)} goes underwater first, above about $${low.be.toFixed(3)}/kWh.`:`None of the ${rows.length} models we track cover a $0.05/kWh power bill at today's hashprice. The ${esc(top.m.name)} has the most room, breaking even at about $${top.be.toFixed(3)}/kWh.`;
+  const profAns=`<b>Short answer (${dshort}): ${verdict}</b> BTC is ${btcTxt}${chg30} and hashprice is ${$(hp*1000,1)} per PH/s per day (mempool.space). At $0.05/kWh ${pos.length} of ${rows.length} popular Antminer and WhatsMiner models still make money after a 2% pool fee, and the best one, the ${esc(top.m.name)}, spends about ${usd0(xpC.usd)} on power per BTC mined.`;
+  const nowAns=pos.length?`${pos.length} of the ${rows.length} models we track make money at $0.05/kWh after a 2% pool fee: ${pos.map(r=>esc(r.m.name)).join(', ')}. The ${esc(top.m.name)} has the most room, breaking even at about $${top.be.toFixed(3)}/kWh; the ${esc(low.m.name)} goes underwater first, above about $${low.be.toFixed(3)}/kWh.`:`None of the ${rows.length} models we track cover a $0.05/kWh power bill at today's hashprice. The ${esc(top.m.name)} has the most room, breaking even at about $${top.be.toFixed(3)}/kWh.`;
   const costAns=`In electricity alone at $0.05/kWh, about ${usd0(xpC.usd)} with an Antminer S21 XP and about ${usd0(s19C.usd)} with an Antminer S19 XP, against a BTC price of ${btcTxt} on ${day} (our math, 2% pool fee). That is ${(xpC.share*100).toFixed(0)}% and ${(s19C.share*100).toFixed(0)}% of the coin's price.`;
   const be2=adj?top.be*adj.hpAfter/hp:0;
   const adjAns=adj?`The next one is estimated at ${sgn(adj.pct)} around ${adj.dateTxt} (mempool.space, read ${day}). If price and fees hold, hashprice moves from ${$(hp*1000,1)} to about ${$(adj.hpAfter*1000,1)} per PH/s per day and the ${esc(top.m.name)} break-even from about $${top.be.toFixed(3)} to $${be2.toFixed(3)}/kWh.`:'';
@@ -381,7 +381,7 @@ ${adj?`<h2 id="next-adjustment">What will the next difficulty adjustment do to m
   const unescH=t=>t.replace(/<[^>]+>/g,'').replace(/\s+/g,' ').trim().replace(/&quot;/g,'"').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&amp;/g,'&');
   const hubQa=[...body.matchAll(/<h2 id="[^"]+">([^<]*\?)<\/h2>\s*<p>([\s\S]*?)<\/p>/g)].map(x=>[unescH(x[1]),unescH(x[2])]).filter(([q,a])=>a.length>40);
   const hubTitle=`Is Bitcoin mining profitable today? ASIC profitability ${mon}`;
-  const hubDesc=`${dshort}: BTC ${btcTxt}, hashprice ${$(hp*1000,1)}/PH/day. ${pos.length} of ${rows.length} ASIC miners profit at $0.05/kWh; ${top.m.name} breaks even near $${top.be.toFixed(3)}. Cost per BTC.`;
+  const hubDesc=`${dshort}: BTC ${btcTxt}, hashprice ${$(hp*1000,1)}/PH/day. ${pos.length} of ${rows.length} ASIC miners profit at $0.05/kWh after fees; ${top.m.name} breaks even near $${top.be.toFixed(3)}. Cost per BTC.`;
   const hubLd={"@context":"https://schema.org","@graph":[{"@type":"CollectionPage","name":hubTitle,"description":hubDesc,"url":SITE+'/asic/',"dateModified":edAsic,"breadcrumb":{"@type":"BreadcrumbList","name":"Home / ASIC profitability","itemListElement":[{"@type":"ListItem","position":1,"name":"Home","item":SITE+'/'},{"@type":"ListItem","position":2,"name":"ASIC profitability","item":SITE+'/asic/'}]}},
    {"@type":"FAQPage","mainEntity":hubQa.map(([q,a])=>({"@type":"Question","name":q,"acceptedAnswer":{"@type":"Answer","text":a}}))}]};
   fs.writeFileSync('dist/asic/index.html',page({title:hubTitle,desc:hubDesc,url:'/asic/',ld:hubLd,body}));
