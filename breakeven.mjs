@@ -22,14 +22,19 @@ export const NEW=[
  {slug:'sealminer-a3-pro-air',name:'SealMiner A3 Pro Air',th:290,jth:12.5,w:3625,cool:'air',
   src:'Bitdeer shop',url:'https://www.bitdeer.com/shop/product/P250619000003'}];
 const BD_PR='https://ir.bitdeer.com/news-releases/news-release-details/bitdeer-launches-sealminer-a3-series-bitcoin-mining-machines';
-export function buildBreakeven(a){
-  const url='/bitcoin-miner-break-even-power-price/';
-  const btc=a.btc,btcTxt='$'+btc.toLocaleString('en-US'),hpPH=a.hp*1000;
+// The machines on this page with their specs and today's break-even, best first. Also used by /hashprice/ (hashprice.mjs).
+export function beModels(a){
+  const btc=a.btc;
   const old=OLD.map(s=>{const o=a.models.find(x=>x.m.slug===s);if(!o)throw new Error('breakeven: no model '+s);
    return {name:o.m.name,th:o.m.th,w:o.m.w,jth:o.m.jth,link:o.url,src:o.m.src,url:o.m.url,read:o.m.specsAccessed||o.m.accessed||'October 21, 2026',cool:o.m.cool||'air'};});
   const fresh=NEW.map(m=>({...m,link:'',read:READ}));
-  const ms=[...fresh,...old].map(m=>{const rev=m.th*a.hp,net=rev*(1-FEE),kwh=m.w/1000*24,be=net/kwh;
+  return [...fresh,...old].map(m=>{const rev=m.th*a.hp,net=rev*(1-FEE),kwh=m.w/1000*24,be=net/kwh;
    return {...m,rev,net,kwh,be,profit:p=>net-kwh*p,shut:p=>btc*p/be};}).sort((x,y)=>y.be-x.be);
+}
+export function buildBreakeven(a){
+  const url='/bitcoin-miner-break-even-power-price/';
+  const btc=a.btc,btcTxt='$'+btc.toLocaleString('en-US'),hpPH=a.hp*1000;
+  const ms=beModels(a);
   const ed=gitDate(['breakeven.mjs']);
   const an=n=>/^[AEIOU]/.test(n)?'an':'a';
   const nm=m=>m.link?`<a href="${m.link}">${esc(m.name)}</a>`:esc(m.name);
@@ -85,7 +90,7 @@ export function buildBreakeven(a){
 ${qa.map(([id,q,ans,extra])=>`<h2 id="${id}">${esc(q)}</h2>\n<p><b>${esc(ans)}</b></p>\n${extra}`).join('\n')}
 <h2 id="faq">FAQ</h2>
 ${faqs.map(([id,q,ans])=>`<h3 id="${id}">${esc(q)}</h3>\n<p>${esc(ans)}</p>`).join('\n')}
-<p>Your own power price and pool fee: <a href="/mining-calculator/">ASIC miner profitability calculator</a>. Every model's profit, payback and used price: <a href="/asic/">ASIC profitability</a>, plus the <a href="/asic/antminer-s21/">S21</a>, <a href="/asic/antminer-s19k-pro/">S19k Pro</a> and <a href="/asic/whatsminer-m70s/">M70S</a> pages. Power cost per coin: <a href="/cost-to-mine-1-btc/">cost to mine 1 BTC</a>. Formulas: <a href="/methodology/">methodology</a>.</p>
+<p>Your own power price and pool fee: <a href="/mining-calculator/">ASIC miner profitability calculator</a>. Every model's profit, payback and used price: <a href="/asic/">ASIC profitability</a>, plus the <a href="/asic/antminer-s21/">S21</a>, <a href="/asic/antminer-s19k-pro/">S19k Pro</a> and <a href="/asic/whatsminer-m70s/">M70S</a> pages. Power cost per coin: <a href="/cost-to-mine-1-btc/">cost to mine 1 BTC</a>. The hashprice each machine needs, plus the 30 and 90 day trend: <a href="/hashprice/">Bitcoin hashprice today</a>. Formulas: <a href="/methodology/">methodology</a>.</p>
 <p class="note">Network numbers are recomputed every time the site rebuilds (last: ${esc(a.when)}). Page text and hand-read specs last changed on the date at the top. Nothing here is financial advice.</p>
 </article>`;
   const plain=t=>t.replace(/<[^>]+>/g,'');

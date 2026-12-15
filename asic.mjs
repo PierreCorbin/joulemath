@@ -1,6 +1,7 @@
 // ASIC long-tail pages: dist/asic/<slug>/index.html + dist/asic/index.html.
 // Hashprice is computed at build time from mempool.space; the build fails if the fetch fails (no stale or invented numbers).
 import fs from 'fs';
+import {fetchJSON} from './fetchRetry.mjs';
 import {PLACES} from './power.mjs';
 import {gitDate,stamp,fmtDay} from './dates.mjs';
 import {STORY} from './asicStory.mjs';
@@ -103,16 +104,16 @@ const FAM=[['antminer-s19-xp','antminer-s19k-pro','antminer-s19j-pro'],['antmine
 for(const m of MODELS){if(!m.w)m.w=Math.round(m.th*m.jth);m.jth=m.jth||+(m.w/m.th).toFixed(1);}
 const PRICES=[0.03,0.04,0.05,0.06,0.07,0.08,0.09,0.10];
 const $=(n,d=2)=>(n<0?'-$':'$')+Math.abs(n).toFixed(d);
-async function j(u){const r=await fetch(u);if(!r.ok)throw new Error(u+' '+r.status);return r.json();}
+const j=u=>fetchJSON(u); // retry + timeout, throws after 3 attempts (fetchRetry.mjs)
 export async function buildAsic(){
   const [pr,hr,rs,tip]=await Promise.all([j('https://mempool.space/api/v1/prices'),j('https://mempool.space/api/v1/mining/hashrate/3d'),j('https://mempool.space/api/v1/mining/reward-stats/144'),j('https://mempool.space/api/blocks/tip/height')]);
   const D=hr.currentDifficulty, btc=pr.USD, reward=Number(rs.totalReward)/144/1e8;
   const hp=86400e12/(D*2**32)*reward*btc; // USD per TH/s per day
   // Next difficulty retarget estimate (mempool.space). Optional: if the call fails the pages simply leave the retarget text out.
-  const adjR=await fetch('https://mempool.space/api/v1/difficulty-adjustment').then(r=>r.ok?r.json():null).catch(()=>null);
+  const adjR=await fetchJSON('https://mempool.space/api/v1/difficulty-adjustment').catch(()=>null);
   // BTC price 30 days before the build (mempool.space historical-price API). Optional: the /asic/ answer leaves the comparison out if it fails.
   const t30=Math.floor(Date.now()/1000)-30*86400;
-  const h30=await fetch(`https://mempool.space/api/v1/historical-price?currency=USD&timestamp=${t30}`).then(r=>r.ok?r.json():null).catch(()=>null);
+  const h30=await fetchJSON(`https://mempool.space/api/v1/historical-price?currency=USD&timestamp=${t30}`).catch(()=>null);
   const p30=h30&&Array.isArray(h30.prices)&&h30.prices[0]&&Number(h30.prices[0].USD)>0?{usd:Number(h30.prices[0].USD),date:new Date((Number(h30.prices[0].time)||t30)*1000).toLocaleDateString('en-US',{timeZone:'UTC',month:'short',day:'numeric'})}:null;
   const adj=adjR&&Number.isFinite(adjR.difficultyChange)&&adjR.estimatedRetargetDate?(()=>{const pct=adjR.difficultyChange,d=new Date(adjR.estimatedRetargetDate);
    return {pct,blocks:adjR.remainingBlocks,height:adjR.nextRetargetHeight,hpAfter:hp/(1+pct/100),
@@ -361,7 +362,7 @@ ${mg.map(o=>{const m=o.m,u=UP[m.slug],N=m.newBM;return `<h3 id="${m.slug}">${esc
 <p class="note">Gross revenue at the hashprice above, no hardware cost. Power cost per BTC = kWh per day × $0.05 ÷ BTC mined per day after a 2% pool fee (our math, same formula as <a href="/cost-to-mine-1-btc/">cost to mine 1 BTC</a>). Red = more than the ${btcTxt} BTC price; a machine just above break-even can still show red because of the pool fee. Specs from each manufacturer, linked on each model page.</p>
 <h2 id="cost-per-btc">How much does it cost to mine 1 BTC today?</h2>
 <p>${costAns}</p>
-<p>Every model at $0.03 to $0.08/kWh and at real industrial prices, next to public miners' costs: <a href="/cost-to-mine-1-btc/">cost to mine 1 BTC</a>. Break-even $/kWh and shutdown BTC price, S23 Hyd. and SealMiner A3 Pro included: <a href="/bitcoin-miner-break-even-power-price/">Bitcoin miner break-even power price</a>. Your own numbers: <a href="/mining-calculator/">ASIC calculator</a>, or paste your payout address into <a href="/fleet/">Fleet Check</a>. Same kilowatts on GPUs: <a href="/gpu/">GPU rental prices</a>. Power by country: <a href="/power-prices/">industrial power prices</a>. Longer read: <a href="/guides/is-bitcoin-mining-profitable-2026/">Is Bitcoin mining profitable in 2026?</a></p>
+<p>Every model at $0.03 to $0.08/kWh and at real industrial prices, next to public miners' costs: <a href="/cost-to-mine-1-btc/">cost to mine 1 BTC</a>. Break-even $/kWh and shutdown BTC price, S23 Hyd. and SealMiner A3 Pro included: <a href="/bitcoin-miner-break-even-power-price/">Bitcoin miner break-even power price</a>. What 1 PH/s earns today and over 90 days: <a href="/hashprice/">Bitcoin hashprice today</a>. Your own numbers: <a href="/mining-calculator/">ASIC calculator</a>, or paste your payout address into <a href="/fleet/">Fleet Check</a>. Same kilowatts on GPUs: <a href="/gpu/">GPU rental prices</a>. Power by country: <a href="/power-prices/">industrial power prices</a>. Longer read: <a href="/guides/is-bitcoin-mining-profitable-2026/">Is Bitcoin mining profitable in 2026?</a></p>
 ${mergedHtml}
 <h2 id="hydro-immersion">Which miner suits a hydro or immersion site?</h2>
 <p><b>${esc(hydroAns)}</b></p>
@@ -421,7 +422,7 @@ ${adj?`<h2 id="next-adjustment">What will the next difficulty adjustment do to m
 <p>Every model at $0.03 to $0.08/kWh, next to what listed miners spend: <a href="/cost-to-mine-1-btc/">cost to mine 1 BTC</a>.</p>
 <h2 id="break-even">At what power price does my miner break even?</h2>
 <p>Below about $${X.beF.toFixed(3)}/kWh for an Antminer S21 XP and about $${S.beF.toFixed(3)}/kWh for an S19 XP on ${day}, after a 2% pool fee. Break-even = TH/s × hashprice × 0.98 ÷ (watts × 24 ÷ 1,000).</p>
-<p>Shutdown BTC price for each machine, plus the S23 Hyd. and SealMiner A3 Pro: <a href="/bitcoin-miner-break-even-power-price/">Bitcoin miner break-even power price</a>. Your own machine: use the calculator above.</p>
+<p>Shutdown BTC price for each machine, plus the S23 Hyd. and SealMiner A3 Pro: <a href="/bitcoin-miner-break-even-power-price/">Bitcoin miner break-even power price</a>. Today's hashprice, its 90 day trend and the hashprice each machine needs: <a href="/hashprice/">Bitcoin hashprice today</a>. Your own machine: use the calculator above.</p>
 <h2 id="s19-xp">Is the S19 XP still profitable?</h2>
 <p>${s19v} On ${day} an Antminer S19 XP (${S.m.th} TH/s, ${S.m.w.toLocaleString('en-US')} W) ${pd(S,0.05)} at $0.05/kWh and ${pd(S,0.04)} at $0.04, and its electricity per BTC at $0.05 is about ${usd0(S.cb)} against ${btcTxt} BTC.</p>
 <p>Used prices, payback and whether to swap it for an S21 XP: <a href="/asic/#antminer-s19-xp">S19 XP section</a>. <a href="#m-antminer-s19-xp">Load the S19 XP</a> into the calculator.</p>
