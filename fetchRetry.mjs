@@ -7,8 +7,11 @@ export async function fetchRetry(url,{timeoutMs=RETRY.timeoutMs,waits=RETRY.wait
   let last;
   for(let i=0;i<=waits.length;i++){
     let r=null;
-    try{r=await fetchFn(url,{signal:AbortSignal.timeout(timeoutMs)});}
+    // Own controller + ref'd timer: on Node 20 AbortSignal.timeout is unref'd and can let the event loop exit mid-wait.
+    const ac=new AbortController();const t=setTimeout(()=>ac.abort(new DOMException('timeout','TimeoutError')),timeoutMs);
+    try{r=await fetchFn(url,{signal:ac.signal});}
     catch(e){last=new Error(`${url} ${e&&e.name==='TimeoutError'?'timed out after '+timeoutMs+' ms':(e&&e.message)||e}`);}
+    finally{clearTimeout(t);}
     if(r){if(r.ok)return r;last=new Error(`${url} ${r.status}`);if(r.status<500&&r.status!==429)throw last;}
     if(i<waits.length){log(`fetch retry ${i+1}/${waits.length}: ${last.message}`);await sleep(waits[i]);}
   }
