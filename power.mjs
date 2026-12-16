@@ -1,4 +1,5 @@
 import {gitDate,stamp} from './dates.mjs';
+import {fetchJSON} from './fetchRetry.mjs';
 // Country power price pages: dist/power-prices/<slug>/index.html + dist/power-prices/index.html.
 // Prices are industrial electricity prices from public sources, each with source and date. Never fill a gap with a guess:
 // if a place has no citable industrial price, leave it out.
@@ -63,7 +64,7 @@ function perKw(p,hp,d=DEF){
   return {m,g};}
 const $=(n,d=2)=>(n<0?'-$':'$')+Math.abs(n).toFixed(d);
 const cls=n=>n>=0?'pos':'neg';
-async function boc(){const r=await fetch('https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?recent=1');if(!r.ok)throw new Error('Bank of Canada '+r.status);const o=(await r.json()).observations[0];return {rate:+o.FXUSDCAD.v,date:o.d};}
+async function boc(){const o=(await fetchJSON('https://www.bankofcanada.ca/valet/observations/FXUSDCAD/json?recent=1')).observations[0];return {rate:+o.FXUSDCAD.v,date:o.d};} // shared retry helper (fetchRetry.mjs), fails loudly after 3 tries
 // CTR titles (Nov 18, 2026 pass): lead with the price people search; numbers come from the sourced prices at build time.
 const rng=res=>res.map(r=>'$'+r.p.toFixed(3)).join(' to ');
 const CTR={
