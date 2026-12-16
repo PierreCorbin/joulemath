@@ -21,7 +21,9 @@ for(const u of urls){const f='dist'+u+'index.html';let h=fs.readFileSync(f,'utf8
  if(NEWSLETTER)h=h.replace('</body>','<script src="/js/signup.js" defer></script></body>');fs.writeFileSync(f,h);}
 // Sitemap lastmod = last git commit touching the page's source (its src dir or file, plus the generator that renders it), not the build date.
 import {execFileSync} from 'child_process';
-const gitDate=fs2=>{try{return execFileSync('git',['log','-1','--format=%cs','--',...fs2],{encoding:'utf8'}).trim();}catch(e){return '';}};
+import {gitDate as gitDateShared} from './dates.mjs';
+// Same git date rule as the pages (dates.mjs): skips [build-only] commits, so sitemap lastmod always equals the visible date.
+const gitDate=fs2=>{const d=gitDateShared(fs2);return d;};
 const srcFor=u=>{const f=[u==='/'?'src/index.html':'src'+u];if(u.startsWith('/blog/'))f.push('blog.mjs');if(u.startsWith('/asic/')||u==='/mining-calculator/'||u==='/methodology/')f.push('asic.mjs');if(u.startsWith('/power-prices/'))f.push('power.mjs');if(u.startsWith('/gpu/')&&u!=='/gpu/host-earnings/')f.push('gpu.mjs');if(u==='/gpu/rtx-4090/')f.push('gpu4090.mjs');if(u==='/gpu/rtx-5090/')f.push('gpu5090.mjs');if(u==='/gpu/a100/')f.push('gpuA100.mjs');if(u==='/gpu/h200/')f.push('gpuH200.mjs');if(u==='/gpu/rent-vs-buy-h100/')f.push('gpuRentBuy.mjs');if(u==='/gpu/host-earnings/')f.push('gpuHosts.mjs');if(u==='/guides/is-bitcoin-mining-profitable-2026/')f.push('guides.mjs');if(u==='/cost-to-mine-1-btc/')f.push('costBtc.mjs','breakeven.mjs');if(u==='/bitcoin-miner-break-even-power-price/')f.push('breakeven.mjs');if(u==='/hashprice/')f.push('hashprice.mjs','breakeven.mjs');return f.filter(x=>fs.existsSync(x));};
 const lastmod=u=>{const f=srcFor(u);return (f.length&&gitDate(f))||new Date().toISOString().slice(0,10);};
 // FAQPage JSON-LD built only from answers already on the page (text copied from the rendered HTML, never written here).
