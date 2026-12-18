@@ -1,5 +1,5 @@
 import fs from 'fs';import path from 'path';import {buildBlog} from './blog.mjs';import {buildAsic} from './asic.mjs';import {buildPower} from './power.mjs';import {buildGpu} from './gpu.mjs';import {buildGuide} from './guides.mjs';import {MODELS} from './asic.mjs';import {PLACES} from './power.mjs';import {buildCost} from './costBtc.mjs';import {buildBreakeven} from './breakeven.mjs';import {buildHashprice} from './hashprice.mjs';
-fs.rmSync('dist',{recursive:true,force:true});fs.cpSync('src','dist',{recursive:true});buildBlog();{const a=await buildAsic();buildGpu(a);const pw=await buildPower(a);buildGuide(a);buildCost(a,pw);buildBreakeven(a);await buildHashprice(a);}
+fs.rmSync('dist',{recursive:true,force:true});fs.cpSync('src','dist',{recursive:true});buildBlog();{const a=await buildAsic();buildGpu(a);const pw=await buildPower(a);buildGuide(a);buildCost(a,pw);const hp=await buildHashprice(a);buildBreakeven(a,hp);}
 const pages=[];(function w(d){for(const f of fs.readdirSync(d)){const p=path.join(d,f);if(fs.statSync(p).isDirectory())w(p);else if(f==='index.html')pages.push('/'+path.relative('dist',path.dirname(p)).replace(/^$/,'')+(d==='dist'?'':'/'));}})('dist');
 const urls=pages.map(u=>u.replace('//','/'));
 // Homepage "Explore" block: plain links to every hub and detail page, so no page depends on one hub for its only internal link.

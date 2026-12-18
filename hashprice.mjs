@@ -145,5 +145,5 @@ ${qa.map(([id,q,ans,extra])=>`<h2 id="${id}">${esc(q)}</h2>\n<p><b>${/<a /.test(
   fs.mkdirSync('dist'+url,{recursive:true});
   fs.writeFileSync('dist'+url+'index.html',a.page({title:`${title} | joulemath`,desc,url,ld,body}).replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script><\/head>/,(m,j)=>`<script type="application/ld+json">${j.replace(/</g,'\\u003c')}</script></head>`));
   console.log('hashprice: page',url,'title',title.length,'desc',desc.length,`$${hpPH.toFixed(2)}/PH/day`,`$${hpTH.toFixed(4)}/TH`,`${sats.toFixed(1)} sats/TH`,series?`series ${series.length} days, 30d ${ch30!=null?sg(ch30):'n/a'}`:'no series');
-  return url;
+  return {url,d30};
 }
