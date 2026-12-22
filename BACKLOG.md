@@ -59,15 +59,17 @@ Data, Dec 14 to 20 2026 (Warsaw days for X, UTC days for Cloudflare and events, 
 - Shipped last week: /hashprice/ (Dec 15, 703cdd5), fetch retry rollout + /gpu/host-earnings/ & rent-out guide refresh (Dec 16, 4eef922/426acc6), /bitcoin-miner-break-even-power-price/ AEO pass 2 with 14 ASICs + S23 XP Hyd. + 30d column + Dataset schema (Dec 18, 4f950ee).
 
 PRIORITY this week (top to bottom):
-1. [ ] Content ship Tue Dec 22: NEW /energy-to-compute-index/ (old #10). We now have 8 weekly snapshots (Nov 2 to Dec 21) comparing what 1 kW earns in Bitcoin mining (S21 XP, S21, S23 Hyd.) vs GPU rental (H100, H200, A100, RTX 5090, RTX 4090) after power. Unique cross-market data nobody else publishes, balances the catalog toward >=50% AI compute economics, and feeds our highest-performing X cards. Build-driven mining side + weekly snapshot table for GPUs, dated short answer, SVG trend chart, question H2s, FAQPage + Dataset + BreadcrumbList, sitemap, llms.txt, home Explore, links from /, /gpu/, /asic/, /hashprice/. No Flash CTA on this info page.
+1. [x] (shipped 2026-12-22, 44320f5) Content ship Tue Dec 22: NEW /energy-to-compute-index/ (old #10). We now have 8 weekly snapshots (Nov 2 to Dec 21) comparing what 1 kW earns in Bitcoin mining (S21 XP, S21, S23 Hyd.) vs GPU rental (H100, H200, A100, RTX 5090, RTX 4090) after power. Unique cross-market data nobody else publishes, balances the catalog toward >=50% AI compute economics, and feeds our highest-performing X cards. Build-driven mining side + weekly snapshot table for GPUs, dated short answer, SVG trend chart, question H2s, FAQPage + Dataset + BreadcrumbList, sitemap, llms.txt, home Explore, links from /, /gpu/, /asic/, /hashprice/. No Flash CTA on this info page.
 2. [ ] Site improve Wed Dec 23: Refresh /gpu/h100/ and /gpu/h200/ to Dec 21 reads (Ornn H100 -7.7% to $2.63, H200 -9.1% to $5.21; Vast H100 $2.36, H200 $4.08; RunPod dropped Community Cloud Dec 15; Lambda added B300 $9.50) AND tighten internal links + unique value signals across the 6 pages Googlebot just recrawled on Dec 14 to 16 (/cost-to-mine-1-btc/, /bitcoin-miner-break-even-power-price/, /gpu/host-earnings/, /asic/, /mining-calculator/, /gpu/h100/) to help flip them from "Crawled - currently not indexed" to indexed. IndexNow ping.
-3. [ ] Pierre (1 minute): Search Console URL Inspection -> "Request indexing" on /hashprice/ (shipped Dec 15, still "URL is unknown to Google"; the 6 pages requested earlier were all recrawled Dec 14 to 16).
+3. [ ] Operator (Search Console UI): URL Inspection -> "Request indexing" on /hashprice/ (shipped Dec 15, still "URL is unknown to Google") and refreshed /bitcoin-miner-break-even-power-price/.
 4. [ ] Site improve Fri Dec 25: Refresh /gpu/rtx-4090/ and /gpu/rtx-5090/ to Dec 21 reads (Salad 4090 fell 5 straight weeks to $0.1635/hr = ~$40/mo US net, 5090 to $0.2635/hr; Clore utilization surged to 56.3%; RunPod now Secure-only). Re-check used card prices and update payback math + dateModified. IndexNow ping.
 5. [ ] Retarget watch Sat Dec 26 (~19:50 CET, est. -2.97%, block 981,792): verify build-driven pages (/hashprice/, /cost-to-mine-1-btc/, /bitcoin-miner-break-even-power-price/, /mining-calculator/) pick up the new difficulty cleanly.
 6. [ ] Later: /gpu/b200/ (Ornn $7.87, Lambda B300 $9.50), inference cost calculator (Ornn OTPI Dec 19: Anthropic $0.663, OpenAI $0.417, Google $0.676, DeepSeek $0.021 per M tokens), LLM query power cost.
 - [x] Done today: data snapshot data/snapshots/2026-12-21.md and /gpu/ weekly index refreshed to Dec 21 reads (Ornn H100 -7.7% to $2.63, H200 -9.1% to $5.21, B200 -7.7% to $7.87; RunPod Community removed Dec 15; Lambda B300 $9.50).
 - Routines: content ship keeps 1 page a week (Tue: Energy-to-Compute Index); site improve Wed (#2) and Fri (#4) match the data. X posts routine (joulemath-x-week-3-posts) finishes week 9 on Wed Dec 23 and needs repointing to /workspace/joulemath-x-drafts-week10.md for Thu Dec 24 to Wed Dec 30.
-- AEO check: asking SEO & AEO Desk via parent handoff to run live ChatGPT / Perplexity / Google AI Overviews / Copilot citation check on our top target queries (including new /hashprice/ and refreshed /gpu/host-earnings/ and break-even page) and suggest next keyword/question gaps.
+- AEO check (SEO & AEO Desk, Dec 21; full notes in /workspace/seo/joulemath-aeo-2026-12-21-ideas.md): ChatGPT search cited joulemath.com on 3 of 6 queries ("bitcoin miner break-even electricity price", "cost to mine 1 bitcoin", and "Antminer S19 XP profitability", which already opened the Dec 15 /hashprice/ page). Google AI Overviews 0/6 and top-10 organic 0/6. Copilot blocked by ad-consent modal, Perplexity blocked by logged-out sign-in wall.
+  - Refresh ideas folded into backlog: (a) /asic/ add S21 XP Hydro, S23 Hydro 3U / 580 TH price-to-payback, S21+ 235 TH and S21e Hydro; (b) /hashprice/ add BTC per PH/s/day alongside USD, add a "hashprice calculator" heading linking to /mining-calculator/, and ensure next-retarget reflects the negative ~-3% flip; (c) /gpu/host-earnings/ add a small per-GPU input calculator or link, add a Vast.ai host setup cost/requirements FAQ, and merge near-duplicate Vast fee and H100 earnings FAQ/heading pairs.
+  - New page ideas: /bitcoin-mining-at-home/ (mining-first eligible: home power price, noise, 120/240V, small miners, linking to /mining-calculator/); /gpu/rental-prices/ (renter-side hourly pricing; parked on hold with /gpu/b200/ until Google indexing recovers).
 
 ## Week of Dec 14 (written 2026-12-14)
 
@@ -346,75 +348,3 @@ Data, Oct 26 to Nov 1 2026 (UTC days) plus Nov 2 to ~09:10 Warsaw. Full market n
 - GSC (read Nov 2, Search Console, Oct 25 to 31): 172 impressions (week 1: 136), 0 clicks, avg position 60.8 (week 1: 59.2). Top queries: asic profit calculator 11, asic profitability 10, asic miner profit calculator 9, antminer s19 xp profitability 8, asic miner profitability calculator 8, asic profitability calculator 8, nvidia h100 rental 6 (plus h100 rental price / h100 gpu rent / rent h100 gpu ~2 to 3 each). Top pages: /mining-calculator/ 70 imp pos 81.8, /methodology/ 24 pos 26.0, /asic/antminer-s19-xp/ 20 pos 71.9, GPU rental prices Oct blog 18 pos 70.2, /gpu/ 11, /power-prices/ 7, /power-prices/canada-quebec/ 7, /guides/rent-out-your-gpu/ 6 pos 22.5. Indexing report still dated Oct 23: 22 indexed / 42 not (18 alternate canonical, 7 robots-blocked, 2 noindex, 2 redirect, 1 duplicate, 12 crawled-not-indexed, validation started). Bing (Oct 22 to 31): 11 impressions, 0 clicks; GPU rental blog post ranks pos ~6 for long-tail Vast.ai/H100/H200/RTX 4090 price-per-hour queries..
 - Cloudflare Web Analytics (GraphQL rumPageloadEventsAdaptiveGroups, both site tags, sampleInterval 1 so unsampled, read Nov 2 ~09:08 CET): 21 page loads / 21 visits, all on the joulemath.com tag, 0 on pages.dev. Oct 26: 2, Oct 27: 1, Oct 28: 1, Oct 29: 9, Oct 30: 1, Oct 31: 4, Nov 1: 3, Nov 2 so far: 0. 2 of 21 were ChromeHeadless (bots), so ~19 real. Down from 47 the week before (that week had launch-day self-checks). The joulemath.com tag is in "lite" mode, which likely drops EU visitors.
 - Top pages: / 13, /blog/gpu-rental-prices-h100-h200-a100-rtx-4090-october-2026/ 4, /guides/rent-out-your-gpu/ 2, /asic/ 1, /calculators/ 1. The GSC top page (/mining-calculator/) recorded no RUM load.
-- Referrers: 21 of 21 empty. AEO signal: chatgpt.com 0, perplexity.ai 0, copilot 0, gemini 0. X (x.com / t.co) 0.
-- Countries: US 14, CL 2, TW 1, IN 1, HK 1, MA 1, KR 1. Devices: desktop 13, mobile 8.
-- Events (node scripts/events-report.mjs 8, KV joulemath-events, Oct 26 to Nov 2 UTC): 0 counters. No go:flash, go:vast, outbound, preset or signup events.
-- X @joulemath (X API, read Nov 2 ~09:08 CET): 7 followers (6 last week), 65 following, 77 posts total. Oct 26 to Nov 2: 56 posts incl. replies and self-replies, 1,120 impressions, 26 likes, 1 repost. Best: RTX 4090 rent card Oct 28 (71 imp, 1 repost), IREN/Perplexity quote Oct 31 (54), H200 per GPU-hour card Oct 30 (47). GPU rent cards beat mining cards. Link clicks: not available (non_public_metrics not authorized).
-- Market (snapshot): BTC $78,095, hashprice $0.0333/TH/day (-7% w/w), difficulty 148.36 T, next retarget ~Nov 13 est. -1.4%. Ornn H100 $3.02 (+11% 1M), B200 $9.44 (+20% 1M), A100 $1.06 (+19% 1M).
-
-Ranking reasoning:
-- Pierre, Nov 1: no ASIC pivot, GPU stays and becomes the main push with Flash's Vast.ai integration live. So the ASIC cluster gets the items that already earn impressions (#1 to #3, mostly site-improve work), and GPU/Vast gets the new content slots (#4 to #9).
-- Traffic is still tiny and referrer-less: zero AI-engine and zero X referrals, so every page needs to win on search first. AEO structure (short answer, question H2s, FAQPage) is the cheapest lever, and /mining-calculator/ and /gpu/ are the two hubs still missing it.
-- Revenue and Flash: 0 go:* clicks this week. GPU pages now carry the Flash Vast.ai CTA, so more GPU pages = more Flash surface.
-
-Routines, should priorities change? Yes, slightly:
-- Site improve (Wed/Fri): stop open-ended SEO tweaks; do (1) /mining-calculator/ AEO pass (#1) Wed Nov 4, (2) /gpu/ hub AEO pass (#4) Fri Nov 6. S19 XP round 2 (#2) next after that.
-- Content ship (Tue/Thu): (1) 'Rent vs buy an H100' (#5) Tue Nov 3, (2) A100 page (#6) Thu Nov 5. H200 next.
-- X: 2 posts a day (week 3 drafts, /workspace/joulemath-x-drafts-week3.md), 4 LINK-IN-POST tests to see if any X referral shows up in RUM.
-
-## Week of Oct 26 (written 2026-10-26)
-
-Data, Oct 19 to Oct 25 2026 (UTC days) plus Oct 26 to ~09:15 Warsaw:
-- Cloudflare Web Analytics, both site tags, unsampled per-day reads: 47 page loads / 47 visits. Oct 21: 20 (17 pages.dev, 3 .com), Oct 22: 11, Oct 23: 4, Oct 24: 5, Oct 25: 7, Oct 26 so far: 0. Nothing before launch (Oct 21).
-- Top pages: / only (all 47). No other page recorded a load.
-- Referrers: none recorded (all direct or empty). No search or X referral seen yet.
-- Countries: US 34, CA 4, FR 4, NL 1, IN 1, KR 1, SG 1, BR 1. Some of this is likely us (Pierre in FR/PL, bot checks).
-- Events (scripts/events-report.mjs, Oct 19 to 26 UTC): go:flash 1, go:vast 1, presets 8 (cheap-power 4, default 2, curtailment 1, used-asics 1), basis usd 2. No outbound provider clicks.
-- X @joulemath: 4 followers (5 on Oct 24/25), 21 posts Oct 22 to 26, 234 impressions, 3 likes, 1 repost, 1 reply. Best: the "47% less BTC" miners-with-AI-leases quote (54 imp).
-- Search Console / Bing Webmaster: no access (no connector). No search data.
-
-Ranking reasoning:
-- No search data yet, so ranking leans on target-list.md intent signals and revenue fit, not measured volume.
-- Home is the only page with traffic, so the two-lens home change stays near the top.
-- AI-first: 3 of the top 4 open items are AI GPU pages/guides (half-AI rule). Vast affiliate is the only live AI revenue path.
-- Mining items (#11) keep Flash leads moving; only 1 /go/flash click so far.
-- Next week: if Search Console gets connected, re-rank by real impressions.
-
-## PRIORITY for Fri Oct 23 site-improve run (Pierre asked, Oct 22)
-- [x] (shipped Oct 23) Calculator result -> "Where to run this" comparator block. If AI wins: GPU clouds (RunPod, Massed Compute, Vast, Lambda) with cited current $/hr. If mining wins: hosting + ASIC sellers + Flash CTA (/go/flash). Neutral comparator; plain links now, label affiliate links clearly, swap in referral links as approvals land (Massed Compute pending, RunPod not signed up). Cite every price.
-
-- Cite GPU 4-year life (CoreWeave 10-K depreciation policy) on /methodology/.
-- Profile guides as future content: small investor guide ($10k to $50k, hosted ASICs vs marketplace GPU) and institutional guide (MW scale, enterprise hosting, wholesale colo, direct GPU contracts).
-
-## Next site-improve & explainer angle (Pierre, Oct 24)
-- Surface the two-lens takeaway clearly on the home calculator: AI GPUs cover monthly fiat cash flow; holding mined BTC wins on long-term upside if BTC appreciates (and why operators blend both so they don't have to sell mined BTC at weak prices to pay power bills).
-
-### SEO & AEO Desk gaps (AEO check Nov 2, full notes in /workspace/seo/joulemath/aeo-check-2026-11-02.md)
-No AI citations yet; Google top 10 none; web search #1 for S19 XP, S21 XP, mine-vs-rent. Gap is authority and indexing, plus missing multi-provider price tables on GPU pages.
-GPU first (main push):
-- [x] (shipped 2026-11-06) Dated multi-provider price table on /gpu/h100/ and /gpu/rtx-4090/ (getdeploying-style). Fresh Nov 6 reads: Vast H100 SXM median $3.67 (5 offers, thin), 4090 $0.43 (64), Ornn H100 $3.13 settled Nov 5, Salad 4090 $0.2428 (Oct 30-Nov 5). Hub table refreshed same day. Commit da83dba.
-- [x] (Week of Nov 16 #1: /gpu/host-earnings/ shipped Nov 17 as a rate table with 25/50/80% monthly net; an interactive calculator is still open) Vast.ai host earnings calculator (rate x utilization minus 25% cut minus power)
-- [ ] /gpu/b200/ rental price page (/gpu/rtx-5090/ shipped 2026-11-19, b08d53d) (/gpu/h200/ shipped 2026-11-10)
-- [ ] Electricity cost per GPU hour calculator
-- [ ] Self-hosted LLM cost per 1M tokens vs API break-even
-- [ ] GPU rental vs mining per kWh for home hosts guide
-ASIC:
-- [x] S19j Pro page (shipped Nov 3, /asic/antminer-s19j-pro/)
-- [ ] Breakeven electricity by miner table (mostly covered by /asic/ hub and mining guide tables); S21 XP Hyd page
-- [ ] Hashprice today live page; ASIC payback/ROI calculator; used ASIC payback (partly done Nov 4: used-value table on /asic/); difficulty sensitivity guide; post-2028-halving toggle
-
-- [x] Switch Cloudflare Web Analytics from lite to full mode. Done Nov 4 ~11:15 CET via the Cloudflare MCP (ruleset lite: false, auto_install true). Page load counts from Nov 4 include EU visitors, so compare with care.
-
-### Nov 6 site-improve (shipped, commit da83dba)
-- [x] Dated multi-provider price tables on /gpu/h100/, /gpu/rtx-4090/, and /gpu/ hub (Vast 11:12 CET, RunPod page Nov 4, Ornn settled Nov 5, Lambda published list, Salad earning-rates.json Nov 6). A100 page left on Nov 5 figures aside from the H100 cross-link.
-- CF Web Analytics still lite:false (confirmed, not changed).
-
-### Nov 4 site-improve (shipped, commits 3083ca9, 3837e0a)
-- [x] /asic/ hub: Flash miners CTA, question H2 over the sortable table (sort hint only with JS), sourced lead, hydro/immersion and used-value sections, 5 FAQs in FAQPage
-- [x] Thickened crawled-not-indexed pages: M63S and M66S (per-MW cost and earnings, payback vs MicroBT 1-year warranty), S19k Pro (per-MW used comparison, more Bitmain specs, Secure Boot note); same-family links on every model page; /mining-calculator/ links into them
-- [x] GPU and Vast.ai accounting Flash CTA added to home and the three GPU blog posts (/gpu/, /gpu/h100/, /gpu/rtx-4090/, rent-out guide and /fleet/ already had it)
-- [ ] Check GSC around Nov 11 for whether M63S, M66S, S19k Pro and S19 XP moved from crawled-not-indexed to indexed
-
-## Nov 9 Flash GPU follow-up
-
-- [x] GPU hub, model pages, GPU blog CTAs, rent-out guide and Fleet Check explain the available Vast.ai connection, earnings/fees/payouts by machine, payments help and one-click QuickBooks sync. GPU referral links route to Flash /gpu; Fleet Check mining CTA explicitly keeps the mining route. Verified by redirect tests and full build. Flash /gpu copy update is assigned to a separate Flash Website thread.
