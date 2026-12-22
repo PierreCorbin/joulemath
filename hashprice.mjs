@@ -134,7 +134,7 @@ export async function buildHashprice(a){
 <p class="lead"><b>Short answer (${esc(a.dshort)}):</b> ${lead}</p>
 ${adjNote}
 ${qa.map(([id,q,ans,extra])=>`<h2 id="${id}">${esc(q)}</h2>\n<p><b>${/<a /.test(ans)?ans:esc(ans)}</b></p>\n${extra}`).join('\n')}
-<p>More: <a href="/bitcoin-miner-break-even-power-price/">break-even power price by miner</a>, <a href="/cost-to-mine-1-btc/">cost to mine 1 BTC</a>, <a href="/asic/">ASIC profitability</a>, the <a href="/mining-calculator/">ASIC mining calculator</a> and the <a href="/methodology/">methodology</a>.</p>
+<p>More: <a href="/bitcoin-miner-break-even-power-price/">break-even power price by miner</a>, <a href="/cost-to-mine-1-btc/">cost to mine 1 BTC</a>, <a href="/asic/">ASIC profitability</a>, the <a href="/mining-calculator/">ASIC mining calculator</a> mining vs AI GPU per kW in the <a href="/energy-to-compute-index/">Energy-to-Compute Index</a>, and the <a href="/methodology/">methodology</a>.</p>
 <p class="note">Network numbers are recomputed every time the site rebuilds (last: ${esc(a.when)}). Page text and hand-read sources last changed on the date at the top. Nothing here is financial advice.</p>
 </article>`;
   const plain=t=>t.replace(/<[^>]+>/g,'');
