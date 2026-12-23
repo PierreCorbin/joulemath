@@ -6,6 +6,7 @@ on: workflow_dispatch
 jobs:
   kv:
     runs-on: ubuntu-latest
+    environment: production
     steps:
       - uses: actions/checkout@v4
       - name: Bind production and preview KV namespaces separately
